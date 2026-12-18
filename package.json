@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev:live": "vite --mode live"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.8",

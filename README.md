@@ -11,6 +11,16 @@ npm run build
 
 Sem `.env` a app corre em modo demo. As variáveis estão em `.env.example`.
 
+## Ligar ao Hevy
+
+Com `HEVY_API_KEY` no `.env` (exige Hevy Pro):
+
+```
+npm run dev:live   # lê o Hevy pelo proxy local /api/hevy em vez do CSV
+```
+
+A primeira vez lê o histórico todo; depois só pede os eventos desde a última alteração. A chave fica no servidor: em produção são as funções em `api/hevy/`, que só respondem à conta Google de `OWNER_EMAIL`.
+
 ## Como está organizado
 
 - `src/services/calc/`: as regras, em funções puras com testes (1RM estimado, recordes, estagnação, próxima carga, músculos, metas).

@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
@@ -12,6 +13,7 @@ import { suggestVariants } from '@/services/calc/variants';
 import { exportRows, toCsv } from '@/services/importExport/exportRows';
 import { useUiStore, type Language } from '@/store/uiStore';
 import { cn } from '@/utils/cn';
+import { dayOf } from '@/utils/date';
 
 const LANGUAGES: Language[] = ['pt-PT', 'en-GB'];
 
@@ -29,7 +31,8 @@ export function DataScreen() {
   const { t } = useTranslation();
   const f = useFormatters();
   const wide = useWide();
-  const { training, workouts, today, isDemo } = useTraining();
+  const { training, workouts, today, isDemo, sync, isFetching } = useTraining();
+  const queryClient = useQueryClient();
   const groups = useUiStore((s) => s.groups);
   const toggleGroup = useUiStore((s) => s.toggleGroup);
   const language = useUiStore((s) => s.language);
@@ -57,11 +60,17 @@ export function DataScreen() {
     <Card as="section" className="flex flex-col gap-3.5 p-4">
       <div className="flex items-center justify-between">
         <span className="font-display text-[22px] font-bold">{t('data.source')}</span>
-        {/* Phase 2 shows LIGADO and the sync button here once the Hevy proxy is on. */}
-        <span className="flex items-center gap-1.5 font-mono text-[12px] text-muted uppercase">
-          <span className="size-2 rounded-full bg-muted" />
-          {t('data.demo')}
-        </span>
+        {isDemo ? (
+          <span className="flex items-center gap-1.5 font-mono text-[12px] text-muted uppercase">
+            <span className="size-2 rounded-full bg-muted" />
+            {t('data.demo')}
+          </span>
+        ) : (
+          <span className={cn('flex items-center gap-1.5 font-mono text-[12px] uppercase', sync?.error ? 'text-down' : 'text-volt')}>
+            <span className={cn('size-2 rounded-full', sync?.error ? 'bg-down' : 'bg-volt')} />
+            {sync?.error ? t('data.offline') : t('data.connected')}
+          </span>
+        )}
       </div>
       <div className="grid grid-cols-3 gap-2">
         {(['workouts', 'sets', 'exercises'] as const).map((key) => (
@@ -71,7 +80,23 @@ export function DataScreen() {
           </div>
         ))}
       </div>
-      {isDemo && <span className="font-mono text-[12px] text-muted">{t('data.until', { date: f.day(today) })}</span>}
+      {isDemo ? (
+        <span className="font-mono text-[12px] text-muted">{t('data.until', { date: f.day(today) })}</span>
+      ) : (
+        <div className="flex items-center justify-between gap-3">
+          <span className="font-mono text-[12px] text-muted" role="status">
+            {sync?.error ?? (sync?.at ? t('data.syncedAt', { when: `${f.day(dayOf(sync.at))} ${f.time(sync.at)}` }) : t('data.never'))}
+          </span>
+          <button
+            type="button"
+            disabled={isFetching}
+            onClick={() => void queryClient.invalidateQueries({ queryKey: ['training'] })}
+            className="h-11 flex-none cursor-pointer rounded border border-chalk px-4 text-[14.5px] font-semibold disabled:cursor-default disabled:border-border disabled:text-muted"
+          >
+            {isFetching ? t('data.syncing') : t('data.sync')}
+          </button>
+        </div>
+      )}
     </Card>
   );
 

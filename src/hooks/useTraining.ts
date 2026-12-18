@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { deriveTraining, type DerivedTraining } from '@/services/derive/deriveTraining';
-import { trainingDataService } from '@/services/trainingData';
+import { trainingDataService, USE_HEVY } from '@/services/trainingData';
 import type { RawWorkout } from '@/types/training';
 import { useGoalsStore } from '@/store/goalsStore';
 import { useUiStore } from '@/store/uiStore';
@@ -15,7 +15,11 @@ export interface UseTraining {
   /** Day the figures are as of. */
   today: string;
   isDemo: boolean;
+  /** Live mode: when Hevy was last read, and the error of the latest attempt. Null in demo mode. */
+  sync: { at: string | null; error: string | null } | null;
   isLoading: boolean;
+  /** A reload is under way (first load or a sync). */
+  isFetching: boolean;
   isError: boolean;
 }
 
@@ -23,7 +27,7 @@ const EMPTY: RawWorkout[] = [];
 
 /** The one hook screens read from: raw workouts in, the whole derived picture out. */
 export function useTraining(): UseTraining {
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isFetching, isError } = useQuery({
     queryKey: ['training'],
     queryFn: () => trainingDataService.load(),
     staleTime: Infinity,
@@ -37,5 +41,5 @@ export function useTraining(): UseTraining {
     () => (data ? deriveTraining({ workouts: data.workouts, muscles: data.muscles, today, goals, groups, scopeFrom }) : null),
     [data, today, goals, groups, scopeFrom],
   );
-  return { training, workouts: data?.workouts ?? EMPTY, today, isDemo: Boolean(data?.asOf), isLoading, isError };
+  return { training, workouts: data?.workouts ?? EMPTY, today, isDemo: !USE_HEVY, sync: data?.sync ?? null, isLoading, isFetching, isError };
 }

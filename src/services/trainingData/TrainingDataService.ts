@@ -9,6 +9,8 @@ export interface TrainingData {
    * not grow, so its figures are as of its last workout instead of today.
    */
   asOf: string | null;
+  /** Live mode only: when Hevy was last read successfully, and why the latest attempt failed, if it did. */
+  sync?: { at: string | null; error: string | null };
 }
 
 /** Where raw workouts come from: the demo CSV, or Hevy through our /api proxy. */
