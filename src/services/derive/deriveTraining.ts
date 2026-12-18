@@ -1,11 +1,12 @@
 import type { TopSet } from '@/services/calc/e1rm';
+import { headline, type Insight } from '@/services/calc/insights';
 import { muscleLoad, normalize, weeklyMuscleSets, type ExerciseMuscles, type MuscleMap, type MuscleSets } from '@/services/calc/muscles';
 import { currentRun, standing, type Standing } from '@/services/calc/plateau';
 import { loadStep, nextLoad, type NextLoad } from '@/services/calc/progression';
 import { bestByReps, exerciseTimelines, recordsByMonth, type ExerciseSession, type RepRecord } from '@/services/calc/records';
 import { workoutKinds, type WorkoutKind } from '@/services/calc/workoutKind';
 import type { RawWorkout } from '@/types/training';
-import { addDays, dayOf } from '@/utils/date';
+import { addDays, dayOf, weekStart } from '@/utils/date';
 
 export interface DeriveTrainingInput {
   workouts: RawWorkout[];
@@ -19,6 +20,8 @@ export interface DeriveTrainingInput {
 export interface DerivedExercise {
   name: string;
   muscles: ExerciseMuscles | undefined;
+  /** The routine it is most often part of. */
+  kind: WorkoutKind;
   /** Sessions, oldest first. */
   timeline: ExerciseSession[];
   standing: Standing;
@@ -42,8 +45,31 @@ export interface DerivedWorkout {
   rows: { exercise: string; top: TopSet | null; delta: number | null; isRecord: boolean; isNew: boolean }[];
 }
 
+export interface RecordEvent {
+  exercise: string;
+  date: string;
+  e1rm: number;
+  gain: number;
+}
+
+export interface DerivedToday {
+  /** Monday-to-Sunday week of `today` against the one before. */
+  week: { workouts: number; previousWorkouts: number; volume: number; previousVolume: number };
+  /** Calendar month of `today` against the one before. */
+  month: { key: string; records: number; previousRecords: number };
+  /** Stalled exercises out of those in play (trained in the last 8 weeks, with a 1RM). */
+  stalled: number;
+  inPlay: number;
+  /** The last 30 days, oldest first; kind is null on rest days. */
+  strip: { date: string; kind: WorkoutKind | null }[];
+  insight: Insight | null;
+}
+
 export interface DerivedTraining {
   totals: { workouts: number; sets: number; exercises: number };
+  today: DerivedToday;
+  /** Every record, newest first. */
+  records: RecordEvent[];
   /** Most recently trained first. */
   exercises: DerivedExercise[];
   /** Newest first. */
@@ -67,6 +93,18 @@ export interface DerivedTraining {
 
 const MUSCLE_WEEKS = 4;
 
+/** The value that appears most; the latest one wins a tie. */
+function mostCommon<T>(values: T[]): T {
+  const counts = new Map<T, number>();
+  let best = values[0] as T;
+  for (const v of values) {
+    const n = (counts.get(v) ?? 0) + 1;
+    counts.set(v, n);
+    if (n >= counts.get(best)!) best = v;
+  }
+  return best;
+}
+
 /**
  * Pure orchestrator: everything the screens show, derived from the raw
  * workouts. Nothing here is stored; no screen recomputes any of it.
@@ -74,11 +112,14 @@ const MUSCLE_WEEKS = 4;
 export function deriveTraining({ workouts, today, muscles, groups = {} }: DeriveTrainingInput): DerivedTraining {
   const timelines = exerciseTimelines(workouts, groups);
 
+  const kinds = workoutKinds(workouts);
+
   const exercises: DerivedExercise[] = [...timelines].map(([name, timeline]) => {
     const run = currentRun(timeline).filter((s) => s.top);
     return {
       name,
       muscles: muscles[name],
+      kind: mostCommon(timeline.map((s) => kinds.get(s.workoutId)!)),
       timeline,
       standing: standing(timeline, today)!,
       run: run.length
@@ -97,7 +138,6 @@ export function deriveTraining({ workouts, today, muscles, groups = {} }: Derive
 
   const sessionOf = new Map<string, ExerciseSession>();
   for (const timeline of timelines.values()) for (const s of timeline) sessionOf.set(`${s.workoutId}|${s.exercise}`, s);
-  const kinds = workoutKinds(workouts);
 
   const derivedWorkouts: DerivedWorkout[] = workouts.map((w) => {
     const names = [...new Set(w.exercises.map((e) => groups[e.title] ?? e.title))];
@@ -126,15 +166,47 @@ export function deriveTraining({ workouts, today, muscles, groups = {} }: Derive
   const load = muscleLoad(workouts, muscles, from, today);
   const setsPerWeek = Object.fromEntries(Object.entries(load.sets).map(([g, v]) => [g, v / MUSCLE_WEEKS])) as MuscleSets;
 
+  const records: RecordEvent[] = [...timelines.values()]
+    .flat()
+    .filter((s) => s.isRecord)
+    .map((s) => ({ exercise: s.exercise, date: s.date, e1rm: s.top!.e1rm, gain: s.gain! }))
+    .sort((a, b) => b.date.localeCompare(a.date) || b.gain - a.gain);
+  const byMonth = recordsByMonth(timelines.values());
+
+  const monday = weekStart(today);
+  const inWeek = (start: string) => derivedWorkouts.filter((w) => w.date >= start && w.date <= addDays(start, 6));
+  const volumeOf = (list: DerivedWorkout[]) => list.reduce((sum, w) => sum + w.volume, 0);
+  const month = today.slice(0, 7);
+  const previousMonth = addDays(`${month}-01`, -1).slice(0, 7);
+  const kindOn = new Map(derivedWorkouts.map((w) => [w.date, w.kind]));
+  const withMax = exercises.filter((e) => e.run && e.standing.status !== 'idle');
+
   return {
     totals: {
       workouts: workouts.length,
       sets: derivedWorkouts.reduce((n, w) => n + w.sets, 0),
       exercises: timelines.size,
     },
+    today: {
+      week: {
+        workouts: inWeek(monday).length,
+        previousWorkouts: inWeek(addDays(monday, -7)).length,
+        volume: volumeOf(inWeek(monday)),
+        previousVolume: volumeOf(inWeek(addDays(monday, -7))),
+      },
+      month: { key: month, records: byMonth[month] ?? 0, previousRecords: byMonth[previousMonth] ?? 0 },
+      stalled: withMax.filter((e) => e.standing.status === 'stalled').length,
+      inPlay: withMax.length,
+      strip: Array.from({ length: 30 }, (_, i) => {
+        const date = addDays(today, i - 29);
+        return { date, kind: kindOn.get(date) ?? null };
+      }),
+      insight: headline(exercises, today),
+    },
+    records,
     exercises,
     workouts: derivedWorkouts,
-    recordsByMonth: recordsByMonth(timelines.values()),
+    recordsByMonth: byMonth,
     muscles: {
       from,
       to: today,

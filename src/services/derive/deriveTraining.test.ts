@@ -60,4 +60,22 @@ describe('deriveTraining', () => {
     expect(d.muscles.weeks).toHaveLength(12);
     expect(d.recordsByMonth).toEqual({ '2026-12': 2 });
   });
+
+  it('summarises this week and this month for the Today screen', () => {
+    expect(d.today.week).toEqual({ workouts: 1, previousWorkouts: 1, volume: 73 * 24, previousVolume: 73 * 18 + 600 });
+    expect(d.today.month).toEqual({ key: '2026-12', records: 2, previousRecords: 0 });
+    expect(d.today).toMatchObject({ stalled: 0, inPlay: 3 });
+    expect(d.today.strip).toHaveLength(30);
+    expect(d.today.strip.at(-2)).toEqual({ date: '2026-12-15', kind: 'pull' });
+    expect(d.today.strip.at(-1)).toEqual({ date: '2026-12-16', kind: null });
+  });
+
+  it('lists records newest first and tags each exercise with its routine', () => {
+    expect(d.records.map((r) => [r.exercise, r.date])).toEqual([
+      [LAT, '2026-12-15'],
+      [LAT, '2026-12-08'],
+    ]);
+    expect(d.records[0]!.gain).toBeCloseTo(102.2 - 97.33, 1);
+    expect(d.exercises.every((e) => e.kind === 'pull')).toBe(true);
+  });
 });

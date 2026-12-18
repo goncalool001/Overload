@@ -97,7 +97,21 @@ describe.skipIf(!present)('demo validation (fixtures/workouts.csv)', () => {
     ]);
   });
 
-  it('has 12 stalled exercises', () => {
+  it('has 12 stalled exercises out of 37 in play', () => {
     expect(d.exercises.filter((e) => e.standing.status === 'stalled')).toHaveLength(12);
+    expect(d.today).toMatchObject({ stalled: 12, inPlay: 37 });
+  });
+
+  it('Today: 3 workouts this week after 5, and the latest records are from 16 December', () => {
+    expect(d.today.week).toMatchObject({ workouts: 3, previousWorkouts: 5 });
+    expect(d.today.month).toEqual({ key: '2026-12', records: 23, previousRecords: 22 });
+    expect(d.records.slice(0, 5).map((r) => `${r.date} ${r.exercise}`)).toEqual([
+      '2026-12-16 Rotator Cuff',
+      '2026-12-16 Preacher Curl (Barbell)',
+      '2026-12-16 Hammer Curl (Dumbbell)',
+      '2026-12-15 Lat Pulldown (Cable)',
+      '2026-12-15 Face Pull',
+    ]);
+    expect(d.exercises.find((e) => e.name === 'Lat Pulldown (Cable)')!.kind).toBe('pull');
   });
 });
