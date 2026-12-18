@@ -1,0 +1,81 @@
+import { describe, expect, it } from 'vitest';
+import { bestByReps, exerciseTimelines, recordsByMonth } from '@/services/calc/records';
+import { workout } from '@/test/builders';
+
+const LAT = 'Lat Pulldown (Cable)';
+const workouts = [
+  workout('2026-11-04', { [LAT]: '73x8 73x8' }),
+  workout('2026-11-11', { [LAT]: '73x9 73x10' }),
+  workout('2026-11-25', { [LAT]: '73x10 73x8' }),
+  workout('2026-12-02', { [LAT]: '73x11 73x9' }),
+  workout('2026-12-15', { [LAT]: '36x10w 73x12 73x10', 'Pull Up': 'x10 x8' }),
+];
+const timelines = exerciseTimelines(workouts);
+const lat = timelines.get(LAT)!;
+
+describe('exerciseTimelines', () => {
+  it('does not count the first session as a record', () => {
+    expect(lat[0]).toMatchObject({ isRecord: false, gain: null, delta: null });
+  });
+
+  it('marks a record when the estimated 1RM beats every earlier session', () => {
+    expect(lat.map((s) => s.isRecord)).toEqual([false, true, false, true, true]);
+    expect(lat.map((s) => s.gain?.toFixed(1))).toEqual([undefined, '4.9', undefined, '2.4', '2.4']);
+  });
+
+  it('gives the delta against the last time, also when it is not a record', () => {
+    expect(lat.map((s) => s.delta?.toFixed(1))).toEqual([undefined, '4.9', '0.0', '2.4', '2.4']);
+  });
+
+  it('sums volume without warm-ups', () => {
+    expect(lat[4]!.volume).toBe(73 * 12 + 73 * 10);
+  });
+
+  it('keeps bodyweight exercises out of the 1RM', () => {
+    expect(timelines.get('Pull Up')![0]).toMatchObject({ top: null, isRecord: false, delta: null });
+  });
+
+  it('treats assistance weight as no load', () => {
+    const t = exerciseTimelines([
+      workout('2026-01-01', { 'Chest Dip (Assisted)': '30x8' }),
+      workout('2026-01-08', { 'Chest Dip (Assisted)': '40x8' }),
+    ]);
+    expect(t.get('Chest Dip (Assisted)')!.map((s) => s.isRecord)).toEqual([false, false]);
+  });
+
+  it('merges variants only when a group was confirmed', () => {
+    const close = 'Lat Pulldown - Close Grip (Cable)';
+    const both = [workout('2026-01-01', { [LAT]: '50x10' }), workout('2026-01-08', { [close]: '55x10' })];
+    expect(exerciseTimelines(both).get(LAT)).toHaveLength(1);
+    const merged = exerciseTimelines(both, { [close]: LAT });
+    expect(merged.get(LAT)!.map((s) => s.isRecord)).toEqual([false, true]);
+    expect(merged.has(close)).toBe(false);
+  });
+
+  it('treats an exercise repeated in one workout as one session', () => {
+    const w = workout('2026-01-01', { [LAT]: '50x10' });
+    w.exercises.push({ ...w.exercises[0]!, index: 1, sets: workout('x', { a: '60x10' }).exercises[0]!.sets });
+    expect(exerciseTimelines([w]).get(LAT)).toHaveLength(1);
+    expect(exerciseTimelines([w]).get(LAT)![0]!.top!.weight_kg).toBe(60);
+  });
+});
+
+describe('bestByReps', () => {
+  it('finds the heaviest weight for at least N reps and when it was first done', () => {
+    expect(bestByReps(lat)).toEqual([
+      { reps: 8, weight_kg: 73, date: '2026-11-04' },
+      { reps: 10, weight_kg: 73, date: '2026-11-11' },
+      { reps: 12, weight_kg: 73, date: '2026-12-15' },
+    ]);
+  });
+
+  it('leaves out thresholds never reached', () => {
+    expect(bestByReps(lat.slice(0, 1))).toEqual([{ reps: 8, weight_kg: 73, date: '2026-11-04' }]);
+  });
+});
+
+describe('recordsByMonth', () => {
+  it('counts records per calendar month', () => {
+    expect(recordsByMonth(timelines.values())).toEqual({ '2026-11': 1, '2026-12': 2 });
+  });
+});

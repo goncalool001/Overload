@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { exerciseTimelines, recordsByMonth } from '@/services/calc/records';
 import { parseHevyCsv } from '@/services/importExport/hevyCsv';
 
 /**
@@ -19,5 +20,12 @@ describe.skipIf(!present)('demo validation (fixtures/workouts.csv)', () => {
     expect(workouts).toHaveLength(204);
     expect(exercises.flatMap((e) => e.sets)).toHaveLength(2512);
     expect(new Set(exercises.map((e) => e.title)).size).toBe(78);
+  });
+
+  // The original brief said 27 for November; that figure ignored the 12-rep rule.
+  it('counts 23 records in December 2026 and 22 in November', () => {
+    const months = recordsByMonth(exerciseTimelines(workouts).values());
+    expect(months['2026-12']).toBe(23);
+    expect(months['2026-11']).toBe(22);
   });
 });
