@@ -1,3 +1,4 @@
+import { MUSCLE_GROUPS, TARGET_SETS, type MuscleGroup, type MuscleSets } from '@/services/calc/muscles';
 import type { Standing } from '@/services/calc/plateau';
 import type { WorkoutKind } from '@/services/calc/workoutKind';
 import { addDays } from '@/utils/date';
@@ -29,4 +30,20 @@ export function headline(exercises: Tracked[], today: string): Insight | null {
   return worst
     ? { type: 'kindStalled', kind: worst.kind, since: addDays(today, -worst.days) }
     : { type: 'stalled', count: stalled.length };
+}
+
+export type MuscleInsight =
+  /** Legs get under a quarter of the sets. */
+  | { type: 'legs'; setsPerWeek: number }
+  /** The trained group furthest below the weekly target. */
+  | { type: 'low'; group: MuscleGroup; setsPerWeek: number };
+
+/** The one line the Muscles screen ends with; null when the picture is balanced. */
+export function muscleHeadline(load: { total: number; legs: number; setsPerWeek: MuscleSets }, weeks: number): MuscleInsight | null {
+  if (!load.total) return null;
+  if (load.legs / load.total < 0.25) return { type: 'legs', setsPerWeek: load.legs / weeks };
+  const low = MUSCLE_GROUPS.filter((g) => load.setsPerWeek[g] > 0 && load.setsPerWeek[g] < TARGET_SETS.min).sort(
+    (a, b) => load.setsPerWeek[a] - load.setsPerWeek[b],
+  )[0];
+  return low ? { type: 'low', group: low, setsPerWeek: load.setsPerWeek[low] } : null;
 }

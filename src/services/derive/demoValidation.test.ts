@@ -51,7 +51,7 @@ describe.skipIf(!present)('demo validation (fixtures/workouts.csv)', () => {
     expect(Math.round((m.upper / m.total) * 100)).toBe(88);
     expect(Object.fromEntries(MUSCLE_GROUPS.map((g) => [g, m.setsPerWeek[g].toFixed(1)]))).toEqual({
       shoulders: '20.0', biceps: '14.9', triceps: '14.0', back: '12.8', chest: '6.5', quadriceps: '3.0',
-      forearms: '2.8', glutes: '2.5', hamstrings: '2.5', calves: '1.0', abs: '0.0',
+      forearms: '2.8', glutes: '2.5', hamstrings: '2.5', calves: '1.0', abs: '0.0', traps: '0.0',
     });
     expect(m.normalized.shoulders).toBe(1);
     expect(m.normalized.quadriceps).toBeCloseTo(0.15);

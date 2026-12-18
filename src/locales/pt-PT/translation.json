@@ -82,8 +82,26 @@
       "glutes": "Glúteos",
       "hamstrings": "Posteriores",
       "calves": "Gémeos",
-      "abs": "Abdominais"
-    }
+      "abs": "Abdominais",
+      "traps": "Trapézio"
+    },
+    "weeks4": "4 semanas",
+    "upper": "tronco",
+    "anatomy": "Anatomia",
+    "front": "frente",
+    "rear": "costas",
+    "split": "Tronco · Pernas",
+    "sets": "{{n}} séries",
+    "radial": "Radial",
+    "radialNote": "0–1 · tracejado = {{n}}",
+    "radialAria": "Gráfico radial das séries por músculo, normalizadas de 0 a 1",
+    "perWeek": "Séries / semana",
+    "target": "alvo {{min}}–{{max}}",
+    "weeks12": "12 semanas",
+    "weekOf": "{{name}} · semana de {{week}}: {{n}} séries",
+    "legend": "{{n}} séries",
+    "legsInsight": "Pernas: {{n}} séries por semana",
+    "lowInsight": "{{name}}: {{n}} séries por semana"
   },
   "exercises": {
     "title": "Exercícios",

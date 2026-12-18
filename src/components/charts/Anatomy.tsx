@@ -17,6 +17,7 @@ const REGIONS: Record<MuscleGroup, Muscle[]> = {
   hamstrings: ['hamstring'],
   calves: ['calves', 'left-soleus', 'right-soleus'],
   abs: ['abs'],
+  traps: ['trapezius'],
 };
 
 const BODY = [0x2e, 0x2c, 0x28];
@@ -32,10 +33,12 @@ interface Props {
   normalized: MuscleSets;
   /** Sets a week that the value 1 stands for. */
   max: number;
+  /** Name the two views underneath ("frente", "costas"). */
+  labels?: boolean;
 }
 
 /** Front and back of the body, each muscle lit by how much it was trained. */
-export function Anatomy({ normalized, max }: Props) {
+export function Anatomy({ normalized, max, labels = false }: Props) {
   const { t } = useTranslation();
   const f = useFormatters();
   const data = useMemo<IExerciseData[]>(
@@ -52,6 +55,12 @@ export function Anatomy({ normalized, max }: Props) {
       <div className="anatomy grid grid-cols-2 gap-2.5 rounded border border-border bg-surface px-3 pt-3 pb-2" role="img" aria-label={t('muscles.aria')}>
         <Model type="anterior" data={data} bodyColor="#2E2C28" highlightedColors={RAMP} />
         <Model type="posterior" data={data} bodyColor="#2E2C28" highlightedColors={RAMP} />
+        {labels && (
+          <>
+            <span className="text-center font-mono text-[10px] text-muted">{t('muscles.front')}</span>
+            <span className="text-center font-mono text-[10px] text-muted">{t('muscles.rear')}</span>
+          </>
+        )}
       </div>
       <div className="flex items-center gap-2 font-mono text-[11.5px] text-muted">
         <span>0</span>

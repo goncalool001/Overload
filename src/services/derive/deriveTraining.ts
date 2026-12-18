@@ -1,5 +1,5 @@
 import type { TopSet } from '@/services/calc/e1rm';
-import { headline, type Insight } from '@/services/calc/insights';
+import { headline, muscleHeadline, type Insight, type MuscleInsight } from '@/services/calc/insights';
 import { muscleLoad, normalize, weeklyMuscleSets, type ExerciseMuscles, type MuscleMap, type MuscleSets } from '@/services/calc/muscles';
 import { currentRun, standing, type Standing } from '@/services/calc/plateau';
 import { loadStep, nextLoad, type NextLoad } from '@/services/calc/progression';
@@ -94,6 +94,7 @@ export interface DerivedTraining {
     legs: number;
     /** Last 12 Monday-to-Sunday weeks, the current one last. */
     weeks: { weekStart: string; sets: MuscleSets }[];
+    insight: MuscleInsight | null;
   };
 }
 
@@ -223,6 +224,7 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, scopeFro
       upper: load.upper,
       legs: load.legs,
       weeks: weeklyMuscleSets(workouts, muscles, today),
+      insight: muscleHeadline({ total: load.total, legs: load.legs, setsPerWeek }, MUSCLE_WEEKS),
     },
   };
 }

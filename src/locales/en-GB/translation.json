@@ -82,8 +82,26 @@
       "glutes": "Glutes",
       "hamstrings": "Hamstrings",
       "calves": "Calves",
-      "abs": "Abs"
-    }
+      "abs": "Abs",
+      "traps": "Traps"
+    },
+    "weeks4": "4 weeks",
+    "upper": "upper body",
+    "anatomy": "Anatomy",
+    "front": "front",
+    "rear": "back",
+    "split": "Upper · Legs",
+    "sets": "{{n}} sets",
+    "radial": "Radial",
+    "radialNote": "0–1 · dashed = {{n}}",
+    "radialAria": "Radial chart of sets per muscle, normalised from 0 to 1",
+    "perWeek": "Sets / week",
+    "target": "target {{min}}–{{max}}",
+    "weeks12": "12 weeks",
+    "weekOf": "{{name}} · week of {{week}}: {{n}} sets",
+    "legend": "{{n}} sets",
+    "legsInsight": "Legs: {{n}} sets a week",
+    "lowInsight": "{{name}}: {{n}} sets a week"
   },
   "exercises": {
     "title": "Exercises",
