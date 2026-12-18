@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import type { MuscleMap } from '@/services/calc/muscles';
+import { deriveTraining } from '@/services/derive/deriveTraining';
+import { workout } from '@/test/builders';
+
+const LAT = 'Lat Pulldown (Cable)';
+const CLOSE = 'Lat Pulldown - Close Grip (Cable)';
+const muscles: MuscleMap = {
+  [LAT]: { primary: 'lats', secondary: ['biceps'] },
+  [CLOSE]: { primary: 'lats', secondary: ['biceps'] },
+  'Squat (Barbell)': { primary: 'quadriceps', secondary: ['glutes'] },
+};
+const workouts = [
+  workout('2026-12-01', { [LAT]: '70x10 70x9', 'Squat (Barbell)': '60x5w 80x8' }),
+  workout('2026-12-08', { [LAT]: '73x10 73x8', [CLOSE]: '60x10' }),
+  workout('2026-12-15', { [LAT]: '73x12 73x12', 'Pull Up': 'x8' }),
+];
+const d = deriveTraining({ workouts, today: '2026-12-16', muscles });
+
+describe('deriveTraining', () => {
+  it('totals workouts, sets (warm-ups included) and exercises', () => {
+    expect(d.totals).toEqual({ workouts: 3, sets: 10, exercises: 4 });
+  });
+
+  it('lists exercises most recently trained first, each with its story', () => {
+    const lat = d.exercises.find((e) => e.name === LAT)!;
+    expect(d.exercises.at(-1)!.name).toBe('Squat (Barbell)');
+    expect(lat.run).toMatchObject({ since: '2026-12-01', records: 2 });
+    expect(lat.run!.from).toBeCloseTo(93.33);
+    expect(lat.run!.best).toBeCloseTo(102.2);
+    expect(lat.standing.status).toBe('active');
+    expect(lat.next).toEqual({ weight_kg: 75.5, reps: 8, sets: 2, up: true });
+  });
+
+  it('has no run and no next load for bodyweight exercises', () => {
+    expect(d.exercises.find((e) => e.name === 'Pull Up')).toMatchObject({ run: null, next: null });
+  });
+
+  it('lists workouts newest first with a delta per exercise', () => {
+    const [last, middle] = d.workouts;
+    expect(last).toMatchObject({ date: '2026-12-15', kind: 'pull', minutes: 60, sets: 3, volume: 73 * 24, records: 1 });
+    expect(last!.rows.map((r) => [r.exercise, r.isRecord, r.isNew])).toEqual([
+      [LAT, true, false],
+      ['Pull Up', false, true],
+    ]);
+    expect(middle!.rows[0]!.delta).toBeCloseTo(4);
+  });
+
+  it('follows confirmed variant groups everywhere', () => {
+    const grouped = deriveTraining({ workouts, today: '2026-12-16', muscles, groups: { [CLOSE]: LAT } });
+    expect(grouped.totals.exercises).toBe(3);
+    expect(grouped.workouts[1]!.rows.map((r) => r.exercise)).toEqual([LAT]);
+  });
+
+  it('summarises the last 4 weeks of muscle work', () => {
+    expect(d.muscles).toMatchObject({ from: '2026-11-19', to: '2026-12-16', total: 8, upper: 7, legs: 1 });
+    expect(d.muscles.setsPerWeek.back).toBe(1.75);
+    expect(d.muscles.normalized).toMatchObject({ back: 1, biceps: 0.5 });
+    expect(d.muscles.normalized.quadriceps).toBeCloseTo(1 / 7);
+    expect(d.muscles.weeks).toHaveLength(12);
+    expect(d.recordsByMonth).toEqual({ '2026-12': 2 });
+  });
+});
