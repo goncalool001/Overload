@@ -16,7 +16,7 @@ export const useUiStore = create<UiState>()(
   persist(
     (set) => ({
       language: navigator.language.startsWith('pt') ? 'pt-PT' : 'en-GB',
-      scope: '12w',
+      scope: 'all',
       setLanguage: (language) => set({ language }),
       setScope: (scope) => set({ scope }),
     }),

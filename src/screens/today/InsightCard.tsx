@@ -18,7 +18,7 @@ export function InsightCard({ insight }: { insight: Insight | null }) {
     <Card className="flex flex-col gap-2 p-4">
       <p className="font-display text-[24px] leading-[1.05] font-bold">{text}</p>
       {insight && (
-        <Link to={`${ROUTES.exercises}?estado=parados`} className="flex min-h-11 items-center text-[14.5px] font-semibold text-volt hover:text-[#DAFF5C]">
+        <Link to={`${ROUTES.exercises}?f=stalled`} className="flex min-h-11 items-center text-[14.5px] font-semibold text-volt hover:text-[#DAFF5C]">
           {t('today.seeStalled')}
         </Link>
       )}

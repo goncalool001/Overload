@@ -1,17 +1,21 @@
 import { useTranslation } from 'react-i18next';
-import { e1rmGeometry } from '@/components/charts/e1rmGeometry';
+import { progressGeometry, type ChartPoint } from '@/components/charts/progressGeometry';
 import { useFormatters } from '@/hooks/useFormatters';
-import type { ExerciseSession } from '@/services/calc/records';
 
 const MONO = 'JetBrains Mono, monospace';
 
-/** Estimated 1RM per session: grey dots, Volt records, best-so-far step line. */
-export function E1rmChart({ sessions }: { sessions: ExerciseSession[] }) {
+interface Props {
+  series: ChartPoint[];
+  /** Decimals for the values: 1 for kg, 0 for reps and volume. */
+  digits?: number;
+}
+
+/** One dot per session: grey, Volt on a new best, with the best-so-far step line. */
+export function ProgressChart({ series, digits = 1 }: Props) {
   const { t } = useTranslation();
   const f = useFormatters();
-  const g = e1rmGeometry(sessions);
+  const g = progressGeometry(series);
   if (!g) return null;
-  const from = g.points[0]!.session.top!.e1rm;
 
   return (
     <section className="flex flex-col gap-2 rounded border border-border bg-surface px-2.5 pt-3 pb-2">
@@ -20,7 +24,7 @@ export function E1rmChart({ sessions }: { sessions: ExerciseSession[] }) {
         width="100%"
         className="max-w-150 self-center"
         role="img"
-        aria-label={t('chart.aria', { from: f.number(from), to: f.number(g.best) })}
+        aria-label={t('chart.aria', { from: f.number(series[0]!.value, digits), to: f.number(g.best, digits) })}
       >
         {g.stall && (
           <>
@@ -38,7 +42,7 @@ export function E1rmChart({ sessions }: { sessions: ExerciseSession[] }) {
         <g fontFamily={MONO} fontSize="9.5" fill="#A39E93" textAnchor="end">
           {g.yTicks.map((tick) => (
             <text key={tick.value} x="22" y={tick.y + 3}>
-              {f.number(tick.value, Number.isInteger(tick.value) ? 0 : 1)}
+              {tick.value >= 1000 ? `${f.number(tick.value / 1000, tick.value % 1000 ? 1 : 0)}k` : f.number(tick.value, Number.isInteger(tick.value) ? 0 : 1)}
             </text>
           ))}
         </g>
@@ -51,12 +55,12 @@ export function E1rmChart({ sessions }: { sessions: ExerciseSession[] }) {
         </g>
         <path d={g.path} fill="none" stroke="#C8F031" strokeWidth="1.8" />
         {g.points.map((p) => (
-          <circle key={p.session.workoutId} cx={p.x} cy={p.y} r={p.highlight ? 3.4 : 2.6} fill={p.highlight ? '#C8F031' : '#6F6A61'}>
-            <title>{`${f.day(p.session.date)} · ${f.kg(p.session.top!.e1rm)}`}</title>
+          <circle key={p.key} cx={p.x} cy={p.y} r={p.highlight ? 3.4 : 2.6} fill={p.highlight ? '#C8F031' : '#6F6A61'}>
+            <title>{`${f.day(p.date)} · ${f.number(p.value, digits)}`}</title>
           </circle>
         ))}
         <text x="316" y={Math.max(9, g.points.at(-1)!.y - 8.6)} textAnchor="end" fontFamily={MONO} fontSize="11" fontWeight="500" fill="#ECE8DF">
-          {f.number(g.best)}
+          {f.number(g.best, digits)}
         </text>
       </svg>
       <div className="flex flex-wrap gap-x-3.5 gap-y-1 px-1 text-[12px] text-muted">

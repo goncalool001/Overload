@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Anatomy } from '@/components/charts/Anatomy';
-import { E1rmChart } from '@/components/charts/E1rmChart';
+import { ProgressChart } from '@/components/charts/ProgressChart';
+import { e1rmSeries } from '@/components/charts/progressGeometry';
 import { IconData, Logo } from '@/components/shell/icons';
 import { ScopeSelect } from '@/components/shell/ScopeSelect';
 import { Eyebrow, Panel, SectionTitle } from '@/components/ui/Card';
@@ -10,23 +11,22 @@ import { exercisePath, ROUTES } from '@/constants/routes';
 import { useFormatters } from '@/hooks/useFormatters';
 import { useTraining } from '@/hooks/useTraining';
 import { useWide } from '@/hooks/useWide';
-import { currentRun } from '@/services/calc/plateau';
 import type { DerivedExercise } from '@/services/derive/deriveTraining';
 import { DayStrip } from '@/screens/today/DayStrip';
 import { InsightCard } from '@/screens/today/InsightCard';
 import { KpiGrid } from '@/screens/today/KpiGrid';
 import { RecordsList } from '@/screens/today/RecordsList';
 
-/** "1RM ×2 desde março" once it has doubled, "1RM +33% desde março" before that. */
+/** The run in words: "×2" once the 1RM has doubled, "+33%" before that, and "desde março". */
 export function useRunHeadline() {
   const { t } = useTranslation();
   const f = useFormatters();
   return (run: NonNullable<DerivedExercise['run']>) => {
     const ratio = run.best / run.from;
-    const month = f.month(run.since);
-    return ratio >= 2
-      ? t('chart.times', { n: f.number(ratio, ratio % 1 < 0.05 ? 0 : 1), month })
-      : t('chart.change', { pct: f.percent(ratio - 1), month });
+    return {
+      change: ratio >= 2 ? `×${f.number(ratio, ratio % 1 < 0.05 ? 0 : 1)}` : f.percent(ratio - 1),
+      since: t('chart.since', { month: f.month(run.since) }),
+    };
   };
 }
 
@@ -104,9 +104,11 @@ export function TodayScreen() {
                 <Link to={exercisePath(featured.name)}>
                   <SectionTitle>{featured.name}</SectionTitle>
                 </Link>
-                <span className="font-mono text-[12px] text-volt">{runHeadline(featured.run!)}</span>
+                <span className="font-mono text-[12px] text-volt">
+                  1RM {runHeadline(featured.run!).change} {runHeadline(featured.run!).since}
+                </span>
               </div>
-              <E1rmChart sessions={currentRun(featured.timeline)} />
+              <ProgressChart series={e1rmSeries(featured.run!.sessions)} />
             </Panel>
           </div>
         )}

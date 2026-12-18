@@ -15,6 +15,8 @@ export interface DeriveTrainingInput {
   muscles: MuscleMap;
   /** Confirmed variant groups: variant title → movement it counts as. */
   groups?: Record<string, string>;
+  /** First day in scope; each exercise's run is cut to it. Omit for the whole run. */
+  scopeFrom?: string;
 }
 
 export interface DerivedExercise {
@@ -25,8 +27,12 @@ export interface DerivedExercise {
   /** Sessions, oldest first. */
   timeline: ExerciseSession[];
   standing: Standing;
-  /** Progress since the last 8-week break; null for exercises without an estimated 1RM. */
-  run: { since: string; from: number; best: number; records: number } | null;
+  /**
+   * Progress since the last 8-week break (or since the scope starts, if later):
+   * first and best estimated 1RM, records set, and the sessions behind them.
+   * Null when no session in that stretch has an estimated 1RM.
+   */
+  run: { since: string; from: number; best: number; records: number; sessions: ExerciseSession[] } | null;
   repRecords: RepRecord[];
   next: NextLoad | null;
 }
@@ -109,13 +115,13 @@ function mostCommon<T>(values: T[]): T {
  * Pure orchestrator: everything the screens show, derived from the raw
  * workouts. Nothing here is stored; no screen recomputes any of it.
  */
-export function deriveTraining({ workouts, today, muscles, groups = {} }: DeriveTrainingInput): DerivedTraining {
+export function deriveTraining({ workouts, today, muscles, groups = {}, scopeFrom = '' }: DeriveTrainingInput): DerivedTraining {
   const timelines = exerciseTimelines(workouts, groups);
 
   const kinds = workoutKinds(workouts);
 
   const exercises: DerivedExercise[] = [...timelines].map(([name, timeline]) => {
-    const run = currentRun(timeline).filter((s) => s.top);
+    const run = currentRun(timeline).filter((s) => s.top && s.date >= scopeFrom);
     return {
       name,
       muscles: muscles[name],
@@ -128,6 +134,7 @@ export function deriveTraining({ workouts, today, muscles, groups = {} }: Derive
             from: run[0]!.top!.e1rm,
             best: Math.max(...run.map((s) => s.top!.e1rm)),
             records: run.filter((s) => s.isRecord).length,
+            sessions: run,
           }
         : null,
       repRecords: bestByReps(timeline),

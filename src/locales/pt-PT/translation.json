@@ -1,9 +1,35 @@
 {
-  "nav": { "today": "Hoje", "exercises": "Exercícios", "muscles": "Músculos", "workouts": "Treinos", "goals": "Metas", "data": "Dados" },
-  "scope": { "label": "Âmbito", "12w": "12 semanas", "goal": "Desde a meta", "all": "Tudo" },
-  "kind": { "push": "Push", "pull": "Pull", "lower": "Lower", "compl": "Complementar", "full": "Full body" },
-  "status": { "demo": "Demo · até {{date}}", "loading": "A carregar…", "error": "Não foi possível ler os dados" },
-  "empty": { "title": "Sem treinos", "body": "Importa o workouts.csv do Hevy", "cta": "Ir para Dados →" },
+  "nav": {
+    "today": "Hoje",
+    "exercises": "Exercícios",
+    "muscles": "Músculos",
+    "workouts": "Treinos",
+    "goals": "Metas",
+    "data": "Dados"
+  },
+  "scope": {
+    "label": "Âmbito",
+    "12w": "12 semanas",
+    "goal": "Desde a meta",
+    "all": "Tudo"
+  },
+  "kind": {
+    "push": "Push",
+    "pull": "Pull",
+    "lower": "Lower",
+    "compl": "Complementar",
+    "full": "Full body"
+  },
+  "status": {
+    "demo": "Demo · até {{date}}",
+    "loading": "A carregar…",
+    "error": "Não foi possível ler os dados"
+  },
+  "empty": {
+    "title": "Sem treinos",
+    "body": "Importa o workouts.csv do Hevy",
+    "cta": "Ir para Dados →"
+  },
   "today": {
     "records_one": "recorde",
     "records_other": "recordes",
@@ -30,9 +56,13 @@
     "record": "recorde",
     "best": "melhor",
     "weeks": "{{n}} sem.",
-    "times": "1RM ×{{n}} desde {{month}}",
-    "change": "1RM {{pct}} desde {{month}}",
-    "aria": "1RM estimado por sessão, de {{from}} para {{to}} kg"
+    "aria": "1RM estimado por sessão, de {{from}} para {{to}} kg",
+    "since": "desde {{month}}",
+    "metric": "Métrica",
+    "e1rm": "1RM est.",
+    "weight": "Peso máx.",
+    "volume": "Volume",
+    "reps": "Reps"
   },
   "muscles": {
     "last4": "Músculos · 4 semanas",
@@ -54,5 +84,66 @@
       "calves": "Gémeos",
       "abs": "Abdominais"
     }
+  },
+  "exercises": {
+    "title": "Exercícios",
+    "search": "Procurar",
+    "all": "Todos",
+    "rising": "A subir",
+    "stalled": "Parados",
+    "sort": {
+      "progress": "Progressão",
+      "frequency": "Frequência",
+      "recent": "Último treino"
+    },
+    "days": "{{n}} d",
+    "none": "Nenhum exercício",
+    "back": "Exercícios",
+    "records_one": "{{count}} recorde",
+    "records_other": "{{count}} recordes",
+    "next": "Próximo",
+    "repRecords": "Recordes por reps",
+    "reps": "Reps",
+    "bestWeight": "Melhor peso",
+    "since": "Desde",
+    "sessions": "Sessões",
+    "showAll": "Mostrar todas ({{n}})",
+    "new": "novo",
+    "silhouette": "Silhueta do exercício enquanto a animação não está licenciada",
+    "pause": "Pausar animação",
+    "play": "Retomar animação",
+    "notFound": "Exercício não encontrado"
+  },
+  "equipment": {
+    "cable": "Cabo",
+    "machine": "Máquina",
+    "barbell": "Barra",
+    "dumbbell": "Halteres",
+    "smith": "Smith",
+    "weighted": "Com carga",
+    "assisted": "Assistido",
+    "bodyweight": "Peso do corpo"
+  },
+  "muscle": {
+    "abdominals": "Abdominais",
+    "abductors": "Abdutores",
+    "adductors": "Adutores",
+    "biceps": "Bíceps",
+    "calves": "Gémeos",
+    "cardio": "Cardio",
+    "chest": "Peito",
+    "forearms": "Antebraços",
+    "full_body": "Corpo inteiro",
+    "glutes": "Glúteos",
+    "hamstrings": "Isquiotibiais",
+    "lats": "Dorsais",
+    "lower_back": "Lombar",
+    "neck": "Pescoço",
+    "quadriceps": "Quadríceps",
+    "shoulders": "Ombros",
+    "traps": "Trapézio",
+    "triceps": "Tríceps",
+    "upper_back": "Costas",
+    "other": "Outro"
   }
 }

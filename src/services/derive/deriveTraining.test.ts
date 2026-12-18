@@ -32,6 +32,15 @@ describe('deriveTraining', () => {
     expect(lat.next).toEqual({ weight_kg: 75.5, reps: 8, sets: 2, up: true });
   });
 
+  it('cuts each run to the scope', () => {
+    const scoped = deriveTraining({ workouts, today: '2026-12-16', muscles, scopeFrom: '2026-12-05' });
+    const lat = scoped.exercises.find((e) => e.name === LAT)!;
+    expect(lat.run).toMatchObject({ since: '2026-12-08', records: 2 });
+    expect(lat.run!.sessions).toHaveLength(2);
+    expect(scoped.exercises.find((e) => e.name === 'Squat (Barbell)')!.run).toBeNull();
+    expect(scoped.recordsByMonth).toEqual(d.recordsByMonth);
+  });
+
   it('has no run and no next load for bodyweight exercises', () => {
     expect(d.exercises.find((e) => e.name === 'Pull Up')).toMatchObject({ run: null, next: null });
   });

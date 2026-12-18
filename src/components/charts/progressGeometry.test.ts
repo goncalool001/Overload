@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { e1rmGeometry } from '@/components/charts/e1rmGeometry';
+import { e1rmSeries, metricSeries, progressGeometry } from '@/components/charts/progressGeometry';
 import { exerciseTimelines } from '@/services/calc/records';
 import { workout } from '@/test/builders';
 
 const run = (days: Record<string, string>) =>
   exerciseTimelines(Object.entries(days).map(([day, specs]) => workout(day, { Lat: specs }))).get('Lat')!;
 
-describe('e1rmGeometry', () => {
-  const g = e1rmGeometry(
-    run({ '2026-03-01': '36x12', '2026-03-06': '41x12', '2026-05-01': '41x12', '2026-09-08': '64x12', '2026-10-21': '67x12', '2026-12-15': '73x12' }),
+describe('progressGeometry', () => {
+  const g = progressGeometry(
+    e1rmSeries(run({ '2026-03-01': '36x12', '2026-03-06': '41x12', '2026-05-01': '41x12', '2026-09-08': '64x12', '2026-10-21': '67x12', '2026-12-15': '73x12' })),
   )!;
 
   it('uses the axis of the design: 50 to 110 kg, 2 px per kg', () => {
@@ -33,10 +33,17 @@ describe('e1rmGeometry', () => {
 
   it('shades the longest stretch without a record', () => {
     expect(g.stall).toMatchObject({ weeks: 26 });
-    expect(e1rmGeometry(run({ '2026-03-01': '36x12', '2026-03-06': '41x12' }))!.stall).toBeNull();
+    expect(progressGeometry(e1rmSeries(run({ '2026-03-01': '36x12', '2026-03-06': '41x12' })))!.stall).toBeNull();
+  });
+
+  it('charts other metrics with their own bests', () => {
+    const t = run({ '2026-03-01': '36x12 36x10', '2026-03-06': '41x8', '2026-03-12': '41x12' });
+    expect(metricSeries(t, 'weight').map((p) => [p.value, p.highlight])).toEqual([[36, true], [41, true], [41, false]]);
+    expect(metricSeries(t, 'reps').map((p) => p.value)).toEqual([12, 8, 12]);
+    expect(metricSeries(t, 'volume').map((p) => p.value)).toEqual([792, 328, 492]);
   });
 
   it('is null without loaded sessions', () => {
-    expect(e1rmGeometry(run({ '2026-03-01': 'x12' }))).toBeNull();
+    expect(progressGeometry(e1rmSeries(run({ '2026-03-01': 'x12' })))).toBeNull();
   });
 });
