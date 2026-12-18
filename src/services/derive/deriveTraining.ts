@@ -1,11 +1,13 @@
 import { weekStreak } from '@/services/calc/consistency';
 import type { TopSet } from '@/services/calc/e1rm';
+import { consistencyProgress, strengthProgress, type GoalProgress } from '@/services/calc/goals';
 import { headline, muscleHeadline, type Insight, type MuscleInsight } from '@/services/calc/insights';
 import { muscleLoad, normalize, weeklyMuscleSets, type ExerciseMuscles, type MuscleMap, type MuscleSets } from '@/services/calc/muscles';
 import { currentRun, standing, type Standing } from '@/services/calc/plateau';
 import { loadStep, nextLoad, type NextLoad } from '@/services/calc/progression';
 import { bestByReps, exerciseTimelines, recordsByMonth, type ExerciseSession, type RepRecord } from '@/services/calc/records';
 import { workoutKinds, type WorkoutKind } from '@/services/calc/workoutKind';
+import type { Goal } from '@/types/goal';
 import type { RawSet, RawWorkout } from '@/types/training';
 import { addDays, dayOf, weekStart } from '@/utils/date';
 
@@ -16,7 +18,11 @@ export interface DeriveTrainingInput {
   muscles: MuscleMap;
   /** Confirmed variant groups: variant title → movement it counts as. */
   groups?: Record<string, string>;
-  /** First day in scope; each exercise's run is cut to it. Omit for the whole run. */
+  goals?: Goal[];
+  /**
+   * First day in scope; each exercise's run is cut to it. A day, 'goal' to
+   * start each exercise at its own strength goal, or nothing for the whole run.
+   */
   scopeFrom?: string;
 }
 
@@ -76,6 +82,8 @@ export interface DerivedToday {
 
 export interface DerivedTraining {
   totals: { workouts: number; sets: number; exercises: number };
+  /** One entry per goal, in the order they were set; goals on unknown exercises are left out. */
+  goals: GoalProgress[];
   today: DerivedToday;
   /** Every record, newest first. */
   records: RecordEvent[];
@@ -119,13 +127,15 @@ function mostCommon<T>(values: T[]): T {
  * Pure orchestrator: everything the screens show, derived from the raw
  * workouts. Nothing here is stored; no screen recomputes any of it.
  */
-export function deriveTraining({ workouts, today, muscles, groups = {}, scopeFrom = '' }: DeriveTrainingInput): DerivedTraining {
+export function deriveTraining({ workouts, today, muscles, groups = {}, goals = [], scopeFrom = '' }: DeriveTrainingInput): DerivedTraining {
   const timelines = exerciseTimelines(workouts, groups);
+  const goalStart = new Map(goals.flatMap((g) => (g.type === 'strength' ? [[g.exercise, g.start] as const] : [])));
 
   const kinds = workoutKinds(workouts);
 
   const exercises: DerivedExercise[] = [...timelines].map(([name, timeline]) => {
-    const run = currentRun(timeline).filter((s) => s.top && s.date >= scopeFrom);
+    const from = scopeFrom === 'goal' ? (goalStart.get(name) ?? '') : scopeFrom;
+    const run = currentRun(timeline).filter((s) => s.top && s.date >= from);
     return {
       name,
       muscles: muscles[name],
@@ -178,6 +188,15 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, scopeFro
   const load = muscleLoad(workouts, muscles, from, today);
   const setsPerWeek = Object.fromEntries(Object.entries(load.sets).map(([g, v]) => [g, v / MUSCLE_WEEKS])) as MuscleSets;
 
+  const workoutDays = derivedWorkouts.map((w) => w.date);
+  const goalProgress = goals.flatMap((goal): GoalProgress[] => {
+    if (goal.type === 'consistency') return [consistencyProgress(goal, workoutDays, today)];
+    // Always the whole run, whatever the scope: a goal is judged on all of it.
+    const sessions = currentRun(timelines.get(goal.exercise) ?? []).flatMap((s) => (s.top ? [{ date: s.date, e1rm: s.top.e1rm }] : []));
+    const progress = strengthProgress(goal, sessions, today);
+    return progress ? [progress] : [];
+  });
+
   const records: RecordEvent[] = [...timelines.values()]
     .flat()
     .filter((s) => s.isRecord)
@@ -209,13 +228,14 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, scopeFro
       month: { key: month, records: byMonth[month] ?? 0, previousRecords: byMonth[previousMonth] ?? 0 },
       stalled: withMax.filter((e) => e.standing.status === 'stalled').length,
       inPlay: withMax.length,
-      weekStreak: weekStreak(derivedWorkouts.map((w) => w.date), today),
+      weekStreak: weekStreak(workoutDays, today),
       strip: Array.from({ length: 30 }, (_, i) => {
         const date = addDays(today, i - 29);
         return { date, kind: kindOn.get(date) ?? null };
       }),
       insight: headline(exercises, today),
     },
+    goals: goalProgress,
     records,
     exercises,
     workouts: derivedWorkouts,

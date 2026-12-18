@@ -87,4 +87,19 @@ describe('deriveTraining', () => {
     expect(d.records[0]!.gain).toBeCloseTo(102.2 - 97.33, 1);
     expect(d.exercises.every((e) => e.kind === 'pull')).toBe(true);
   });
+
+  it('reports on each goal, and can start an exercise at its goal', () => {
+    const goals = [
+      { id: 'a', type: 'strength' as const, exercise: LAT, target: 110, start: '2026-12-05', deadline: '2027-03-01' },
+      { id: 'b', type: 'strength' as const, exercise: 'Nothing', target: 50, start: '2026-12-05', deadline: '2027-03-01' },
+      { id: 'c', type: 'consistency' as const, perWeek: 1, weeks: 4, start: '2026-11-30' },
+    ];
+    const g = deriveTraining({ workouts, today: '2026-12-16', muscles, goals, scopeFrom: 'goal' });
+    expect(g.goals.map((p) => [p.goal.id, p.status, Math.round(p.now)])).toEqual([
+      ['a', 'on', 102],
+      ['c', 'remaining', 3],
+    ]);
+    expect(g.exercises.find((e) => e.name === LAT)!.run!.since).toBe('2026-12-08');
+    expect(g.exercises.find((e) => e.name === 'Squat (Barbell)')!.run!.since).toBe('2026-12-01');
+  });
 });

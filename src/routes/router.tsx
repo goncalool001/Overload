@@ -3,6 +3,7 @@ import { AppLayout } from '@/components/shell/AppLayout';
 import { ROUTES } from '@/constants/routes';
 import { ComingSoon } from '@/screens/ComingSoon';
 import { ExercisesScreen } from '@/screens/ExercisesScreen';
+import { GoalsScreen } from '@/screens/GoalsScreen';
 import { MusclesScreen } from '@/screens/MusclesScreen';
 import { TodayScreen } from '@/screens/TodayScreen';
 import { WorkoutsScreen } from '@/screens/WorkoutsScreen';
@@ -16,7 +17,7 @@ export const router = createBrowserRouter([
       { path: ROUTES.exercise, element: <ExercisesScreen /> },
       { path: ROUTES.muscles, element: <MusclesScreen /> },
       { path: ROUTES.workouts, element: <WorkoutsScreen /> },
-      { path: ROUTES.goals, element: <ComingSoon label="nav.goals" /> },
+      { path: ROUTES.goals, element: <GoalsScreen /> },
       { path: ROUTES.data, element: <ComingSoon label="nav.data" /> },
       { path: '*', element: <TodayScreen /> },
     ],

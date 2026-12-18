@@ -179,5 +179,43 @@
     "records_other": "{{count}} records",
     "new": "new",
     "none": "No workouts this month"
+  },
+  "goals": {
+    "title": "Goals",
+    "onPace": "{{n}} of {{total}} on pace",
+    "add": "+ Goal",
+    "consistency": "Consistency",
+    "weeksTarget": "{{weeks}} weeks of {{perWeek}}+",
+    "status": {
+      "reached": "Reached",
+      "on": "On pace",
+      "behind": "Behind",
+      "remaining": "{{n}} to go"
+    },
+    "pace": "{{n}} kg/month",
+    "noPace": "no pace yet",
+    "early": "early {{month}}",
+    "mid": "mid {{month}}",
+    "late": "late {{month}}",
+    "target": "target: {{month}}",
+    "thisWeek_one": "{{count}} workout this week",
+    "thisWeek_other": "{{count}} workouts this week",
+    "until": "by {{day}}",
+    "legend": "| = where you should be today",
+    "examples": "example targets",
+    "none": "No goals",
+    "edit": "Edit goal",
+    "new": "New goal",
+    "type": "Type",
+    "strength": "Strength",
+    "exercise": "Exercise",
+    "targetKg": "1RM target (kg)",
+    "start": "Start",
+    "deadline": "Target date",
+    "perWeek": "Workouts a week",
+    "weeks": "Weeks in a row",
+    "save": "Save",
+    "cancel": "Cancel",
+    "remove": "Remove"
   }
 }

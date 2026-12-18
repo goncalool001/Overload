@@ -179,5 +179,43 @@
     "records_other": "{{count}} recordes",
     "new": "novo",
     "none": "Sem treinos neste mês"
+  },
+  "goals": {
+    "title": "Metas",
+    "onPace": "{{n}} de {{total}} no ritmo",
+    "add": "+ Meta",
+    "consistency": "Consistência",
+    "weeksTarget": "{{weeks}} semanas {{perWeek}}+",
+    "status": {
+      "reached": "Atingida",
+      "on": "No ritmo",
+      "behind": "Abaixo",
+      "remaining": "Falta {{n}}"
+    },
+    "pace": "{{n}} kg/mês",
+    "noPace": "sem ritmo ainda",
+    "early": "início {{month}}",
+    "mid": "meados {{month}}",
+    "late": "fim {{month}}",
+    "target": "alvo: {{month}}",
+    "thisWeek_one": "{{count}} treino esta semana",
+    "thisWeek_other": "{{count}} treinos esta semana",
+    "until": "até {{day}}",
+    "legend": "| = onde devias estar hoje",
+    "examples": "alvos de exemplo",
+    "none": "Sem metas",
+    "edit": "Editar meta",
+    "new": "Nova meta",
+    "type": "Tipo",
+    "strength": "Força",
+    "exercise": "Exercício",
+    "targetKg": "Alvo de 1RM (kg)",
+    "start": "Início",
+    "deadline": "Data alvo",
+    "perWeek": "Treinos por semana",
+    "weeks": "Semanas seguidas",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "remove": "Remover"
   }
 }

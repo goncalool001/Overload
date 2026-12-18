@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { deriveTraining, type DerivedTraining } from '@/services/derive/deriveTraining';
 import { trainingDataService } from '@/services/trainingData';
+import { useGoalsStore } from '@/store/goalsStore';
 import { useUiStore } from '@/store/uiStore';
 import { addDays, dayOf } from '@/utils/date';
 
@@ -24,11 +25,11 @@ export function useTraining(): UseTraining {
   });
   const today = data?.asOf ?? dayOf(new Date().toISOString());
   const scope = useUiStore((s) => s.scope);
-  // shortcut: 'goal' behaves as 'all' until goals exist (Metas screen).
-  const scopeFrom = scope === '12w' ? addDays(today, 1 - 12 * 7) : undefined;
+  const goals = useGoalsStore((s) => s.goals);
+  const scopeFrom = scope === '12w' ? addDays(today, 1 - 12 * 7) : scope === 'goal' ? 'goal' : undefined;
   const training = useMemo(
-    () => (data ? deriveTraining({ workouts: data.workouts, muscles: data.muscles, today, scopeFrom }) : null),
-    [data, today, scopeFrom],
+    () => (data ? deriveTraining({ workouts: data.workouts, muscles: data.muscles, today, goals, scopeFrom }) : null),
+    [data, today, goals, scopeFrom],
   );
   return { training, today, isDemo: Boolean(data?.asOf), isLoading, isError };
 }
