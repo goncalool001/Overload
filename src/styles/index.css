@@ -33,3 +33,15 @@ body {
 .font-mono {
   font-variant-numeric: tabular-nums;
 }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* react-body-highlighter: hairline between muscles, and no pointer on a model that is not clickable. */
+.anatomy polygon {
+  stroke: var(--color-bg);
+  stroke-width: 0.5;
+  cursor: default !important;
+}

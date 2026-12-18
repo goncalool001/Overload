@@ -1,0 +1,58 @@
+{
+  "nav": { "today": "Today", "exercises": "Exercises", "muscles": "Muscles", "workouts": "Workouts", "goals": "Goals", "data": "Data" },
+  "scope": { "label": "Scope", "12w": "12 weeks", "goal": "Since goal", "all": "All time" },
+  "kind": { "push": "Push", "pull": "Pull", "lower": "Lower", "compl": "Accessory", "full": "Full body" },
+  "status": { "demo": "Demo · to {{date}}", "loading": "Loading…", "error": "Could not read the data" },
+  "empty": { "title": "No workouts", "body": "Import the workouts.csv from Hevy", "cta": "Go to Data →" },
+  "today": {
+    "records_one": "record",
+    "records_other": "records",
+    "workouts": "Workouts",
+    "previous": "prev. {{n}}",
+    "records": "Records",
+    "volume": "Volume",
+    "stalled": "Stalled",
+    "of": "of {{n}}",
+    "days30": "30 days",
+    "workoutsCount_one": "{{count}} workout",
+    "workoutsCount_other": "{{count}} workouts",
+    "rest": "rest",
+    "seeStalled": "See stalled →"
+  },
+  "insight": {
+    "kindStalled": "{{kind}} stalled since {{month}}",
+    "stalled_one": "{{count}} exercise stalled",
+    "stalled_other": "{{count}} exercises stalled",
+    "allGood": "Everything rising"
+  },
+  "chart": {
+    "session": "session",
+    "record": "record",
+    "best": "best",
+    "weeks": "{{n}} wk",
+    "times": "1RM ×{{n}} since {{month}}",
+    "change": "1RM {{pct}} since {{month}}",
+    "aria": "Estimated 1RM per session, from {{from}} to {{to}} kg"
+  },
+  "muscles": {
+    "last4": "Muscles · 4 weeks",
+    "perMax": "sets / max",
+    "scale": "1 = {{n}} sets/wk",
+    "credit": "Anatomy: react-body-highlighter · MIT",
+    "aria": "Anatomy, front and back, each muscle lit by its sets over the last 4 weeks",
+    "setsPerWeek": "{{name}}: {{n}} sets/week",
+    "group": {
+      "shoulders": "Shoulders",
+      "biceps": "Biceps",
+      "triceps": "Triceps",
+      "back": "Back",
+      "chest": "Chest",
+      "quadriceps": "Quadriceps",
+      "forearms": "Forearms",
+      "glutes": "Glutes",
+      "hamstrings": "Hamstrings",
+      "calves": "Calves",
+      "abs": "Abs"
+    }
+  }
+}

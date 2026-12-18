@@ -1,0 +1,58 @@
+{
+  "nav": { "today": "Hoje", "exercises": "Exercícios", "muscles": "Músculos", "workouts": "Treinos", "goals": "Metas", "data": "Dados" },
+  "scope": { "label": "Âmbito", "12w": "12 semanas", "goal": "Desde a meta", "all": "Tudo" },
+  "kind": { "push": "Push", "pull": "Pull", "lower": "Lower", "compl": "Complementar", "full": "Full body" },
+  "status": { "demo": "Demo · até {{date}}", "loading": "A carregar…", "error": "Não foi possível ler os dados" },
+  "empty": { "title": "Sem treinos", "body": "Importa o workouts.csv do Hevy", "cta": "Ir para Dados →" },
+  "today": {
+    "records_one": "recorde",
+    "records_other": "recordes",
+    "workouts": "Treinos",
+    "previous": "ant. {{n}}",
+    "records": "Recordes",
+    "volume": "Volume",
+    "stalled": "Estagnados",
+    "of": "de {{n}}",
+    "days30": "30 dias",
+    "workoutsCount_one": "{{count}} treino",
+    "workoutsCount_other": "{{count}} treinos",
+    "rest": "descanso",
+    "seeStalled": "Ver estagnados →"
+  },
+  "insight": {
+    "kindStalled": "{{kind}} parado desde {{month}}",
+    "stalled_one": "{{count}} exercício estagnado",
+    "stalled_other": "{{count}} exercícios estagnados",
+    "allGood": "Tudo a subir"
+  },
+  "chart": {
+    "session": "sessão",
+    "record": "recorde",
+    "best": "melhor",
+    "weeks": "{{n}} sem.",
+    "times": "1RM ×{{n}} desde {{month}}",
+    "change": "1RM {{pct}} desde {{month}}",
+    "aria": "1RM estimado por sessão, de {{from}} para {{to}} kg"
+  },
+  "muscles": {
+    "last4": "Músculos · 4 semanas",
+    "perMax": "séries / máx",
+    "scale": "1 = {{n}} séries/sem",
+    "credit": "Anatomia: react-body-highlighter · MIT",
+    "aria": "Anatomia, frente e costas, com cada músculo iluminado pelas séries das últimas 4 semanas",
+    "setsPerWeek": "{{name}}: {{n}} séries/semana",
+    "group": {
+      "shoulders": "Ombros",
+      "biceps": "Bíceps",
+      "triceps": "Tríceps",
+      "back": "Costas",
+      "chest": "Peito",
+      "quadriceps": "Quadríceps",
+      "forearms": "Antebraços",
+      "glutes": "Glúteos",
+      "hamstrings": "Posteriores",
+      "calves": "Gémeos",
+      "abs": "Abdominais"
+    }
+  }
+}
