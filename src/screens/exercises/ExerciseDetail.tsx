@@ -1,0 +1,220 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
+import { ProgressChart } from '@/components/charts/ProgressChart';
+import { metricSeries, type Metric } from '@/components/charts/progressGeometry';
+import { ExerciseFigure } from '@/components/media/ExerciseMedia';
+import { Card, SectionTitle } from '@/components/ui/Card';
+import { KIND_COLOR } from '@/constants/kinds';
+import { ROUTES } from '@/constants/routes';
+import { useFormatters } from '@/hooks/useFormatters';
+import { useRunHeadline } from '@/screens/TodayScreen';
+import type { ExerciseSession } from '@/services/calc/records';
+import type { DerivedExercise } from '@/services/derive/deriveTraining';
+import { cn } from '@/utils/cn';
+import { equipmentOf } from '@/utils/exercise';
+
+const METRICS: Metric[] = ['e1rm', 'weight', 'volume', 'reps'];
+const PREVIEW = 8;
+
+function Header({ exercise, wide }: { exercise: DerivedExercise; wide: boolean }) {
+  const { t } = useTranslation();
+  const equipment = equipmentOf(exercise.name);
+  const chip = 'rounded-[3px] border border-border px-2 py-[3px] text-[12.5px]';
+  return (
+    <header className="flex flex-col gap-2.5">
+      {!wide && (
+        <Link to={ROUTES.exercises} className="flex min-h-11 items-center gap-1.5 text-[15px] text-muted">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" />
+          </svg>
+          {t('exercises.back')}
+        </Link>
+      )}
+      <h1 className="font-display text-[40px] leading-[0.95] font-bold">{exercise.name}</h1>
+      <div className="flex flex-wrap gap-2">
+        {exercise.muscles && <span className={chip}>{t(`muscle.${exercise.muscles.primary}`)}</span>}
+        <span className="rounded-[3px] px-2 py-[3px] text-[12.5px] font-semibold text-bg" style={{ background: KIND_COLOR[exercise.kind] }}>
+          {t(`kind.${exercise.kind}`)}
+        </span>
+        {equipment && <span className={chip}>{t(`equipment.${equipment}`)}</span>}
+      </div>
+    </header>
+  );
+}
+
+function Progress({ exercise }: { exercise: DerivedExercise }) {
+  const { t } = useTranslation();
+  const f = useFormatters();
+  const headline = useRunHeadline();
+  const [metric, setMetric] = useState<Metric>('e1rm');
+  // Bodyweight exercises have no 1RM: their chart starts on reps over the whole timeline.
+  const sessions = exercise.run?.sessions ?? exercise.timeline;
+  const shown = exercise.run ? metric : metric === 'e1rm' ? 'reps' : metric;
+  const series = metricSeries(sessions, shown);
+  return (
+    <>
+      {exercise.run && (
+        <section className="flex flex-col gap-1.5">
+          <h2 className="font-display text-[32px] leading-none font-bold">
+            1RM <span className="text-volt">{headline(exercise.run).change}</span> {headline(exercise.run).since}
+          </h2>
+          <p className="font-mono text-[13px] text-muted">
+            {f.number(exercise.run.from)} → {f.kg(exercise.run.best)} · {t('exercises.records', { count: exercise.run.records })}
+          </p>
+        </section>
+      )}
+      <div role="tablist" aria-label={t('chart.metric')} className="grid grid-cols-4 overflow-hidden rounded border border-border">
+        {METRICS.map((m, i) => (
+          <button
+            key={m}
+            type="button"
+            role="tab"
+            aria-selected={shown === m}
+            disabled={m === 'e1rm' && !exercise.run}
+            onClick={() => setMetric(m)}
+            className={cn(
+              'h-10 cursor-pointer text-[13.5px] disabled:cursor-default disabled:text-subtle',
+              i > 0 && 'border-l border-border',
+              shown === m && 'bg-chalk font-semibold text-bg',
+            )}
+          >
+            {t(`chart.${m}`)}
+          </button>
+        ))}
+      </div>
+      <ProgressChart series={series} digits={shown === 'e1rm' || shown === 'weight' ? 1 : 0} />
+    </>
+  );
+}
+
+function NextLoad({ exercise }: { exercise: DerivedExercise }) {
+  const { t } = useTranslation();
+  const f = useFormatters();
+  const next = exercise.next;
+  if (!next) return null;
+  const weight = f.kg(next.weight_kg, Number.isInteger(next.weight_kg) ? 0 : 1);
+  return (
+    <section className="flex flex-col gap-2 rounded border border-volt p-4">
+      <p className="font-mono text-[11.5px] tracking-[0.08em] text-volt uppercase">{t('exercises.next')}</p>
+      <p className="font-display text-[34px] leading-none font-bold">
+        {weight} × {next.reps}
+        {Array.from({ length: next.sets - 1 }, () => ` · × ${next.reps}`).join('')}
+      </p>
+    </section>
+  );
+}
+
+function RepRecords({ exercise }: { exercise: DerivedExercise }) {
+  const { t } = useTranslation();
+  const f = useFormatters();
+  if (!exercise.repRecords.length) return null;
+  const last = exercise.timeline.at(-1)!.date;
+  const cell = 'border-b border-border py-2.5';
+  const head = 'border-b border-border py-1.5 font-medium';
+  return (
+    <section className="flex flex-col gap-2">
+      <SectionTitle>{t('exercises.repRecords')}</SectionTitle>
+      <table className="w-full border-collapse text-[14px]">
+        <thead>
+          <tr className="text-left text-[12px] text-muted">
+            <th className={head}>{t('exercises.reps')}</th>
+            <th className={cn(head, 'text-right')}>{t('exercises.bestWeight')}</th>
+            <th className={cn(head, 'text-right')}>{t('exercises.since')}</th>
+          </tr>
+        </thead>
+        <tbody className="font-mono">
+          {exercise.repRecords.map((r) => (
+            <tr key={r.reps}>
+              <td className={cell}>{r.reps}+</td>
+              {/* Volt when it was set in the latest session. */}
+              <td className={cn(cell, 'text-right', r.date === last && 'text-volt')}>{f.kg(r.weight_kg, Number.isInteger(r.weight_kg) ? 0 : 1)}</td>
+              <td className={cn(cell, 'text-right text-muted')}>{f.day(r.date)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function Sessions({ exercise }: { exercise: DerivedExercise }) {
+  const { t } = useTranslation();
+  const f = useFormatters();
+  const [all, setAll] = useState(false);
+  const sessions = [...exercise.timeline].reverse();
+  const first = exercise.timeline[0];
+  const compact = (n: number) => f.number(n, Number.isInteger(n) ? 0 : 1);
+  const setsOf = (s: ExerciseSession) =>
+    s.sets
+      .filter((set) => set.type !== 'warmup')
+      .map((set) =>
+        set.reps ? `${set.weight_kg ? compact(set.weight_kg) : ''}×${set.reps}` : set.duration_seconds ? `${Math.round(set.duration_seconds / 60)} min` : '–',
+      )
+      .join(' · ');
+  const rpeOf = (s: ExerciseSession) => {
+    const values = s.sets.filter((set) => set.type !== 'warmup' && set.rpe !== null).map((set) => compact(set.rpe!));
+    return values.length ? `RPE ${values.join(' · ')}` : '';
+  };
+  return (
+    <section className="flex flex-col gap-1">
+      <SectionTitle className="mb-1.5">{t('exercises.sessions')}</SectionTitle>
+      {(all ? sessions : sessions.slice(0, PREVIEW)).map((s) => {
+        const color = !s.delta || Math.abs(s.delta) < 0.05 ? 'text-muted' : s.delta > 0 ? 'text-volt' : 'text-down';
+        return (
+          <div key={s.workoutId} className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-baseline gap-x-3 gap-y-0.5 border-b border-border py-2.5 font-mono">
+            <span className="text-[13px] text-muted">{f.day(s.date)}</span>
+            <span className="text-[14px]">{setsOf(s)}</span>
+            <span className={cn('text-right text-[14px]', color)}>{s.top ? f.number(s.top.e1rm) : ''}</span>
+            <span />
+            <span className="text-[11.5px] text-muted">{rpeOf(s)}</span>
+            <span className={cn('text-right text-[11.5px]', color)}>{s.delta === null ? (s === first ? t('exercises.new') : '') : f.signed(s.delta)}</span>
+          </div>
+        );
+      })}
+      {!all && sessions.length > PREVIEW && (
+        <button type="button" onClick={() => setAll(true)} className="flex min-h-11 cursor-pointer items-center text-[14.5px] font-semibold text-volt">
+          {t('exercises.showAll', { n: sessions.length })}
+        </button>
+      )}
+    </section>
+  );
+}
+
+/** Everything about one exercise: how it evolved and what to try next. */
+export function ExerciseDetail({ exercise, wide }: { exercise: DerivedExercise; wide: boolean }) {
+  if (!wide) {
+    return (
+      <>
+        <Header exercise={exercise} wide={false} />
+        <ExerciseFigure />
+        <Progress exercise={exercise} />
+        <NextLoad exercise={exercise} />
+        <RepRecords exercise={exercise} />
+        <Sessions exercise={exercise} />
+      </>
+    );
+  }
+  return (
+    <>
+      <Header exercise={exercise} wide />
+      <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,3fr)] items-start gap-5">
+        <div className="flex min-w-0 flex-col gap-4">
+          <Progress exercise={exercise} />
+          <Card className="flex flex-col gap-4 p-5">
+            <Sessions exercise={exercise} />
+          </Card>
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <ExerciseFigure />
+          <NextLoad exercise={exercise} />
+          {exercise.repRecords.length > 0 && (
+            <Card className="flex flex-col gap-4 p-5">
+              <RepRecords exercise={exercise} />
+            </Card>
+          )}
+        </div>
+      </div>
+    </>
+  );
+}

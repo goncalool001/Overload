@@ -32,6 +32,15 @@ describe('deriveTraining', () => {
     expect(lat.next).toEqual({ weight_kg: 75.5, reps: 8, sets: 2, up: true });
   });
 
+  it('cuts each run to the scope', () => {
+    const scoped = deriveTraining({ workouts, today: '2026-12-16', muscles, scopeFrom: '2026-12-05' });
+    const lat = scoped.exercises.find((e) => e.name === LAT)!;
+    expect(lat.run).toMatchObject({ since: '2026-12-08', records: 2 });
+    expect(lat.run!.sessions).toHaveLength(2);
+    expect(scoped.exercises.find((e) => e.name === 'Squat (Barbell)')!.run).toBeNull();
+    expect(scoped.recordsByMonth).toEqual(d.recordsByMonth);
+  });
+
   it('has no run and no next load for bodyweight exercises', () => {
     expect(d.exercises.find((e) => e.name === 'Pull Up')).toMatchObject({ run: null, next: null });
   });
@@ -59,5 +68,38 @@ describe('deriveTraining', () => {
     expect(d.muscles.normalized.quadriceps).toBeCloseTo(1 / 7);
     expect(d.muscles.weeks).toHaveLength(12);
     expect(d.recordsByMonth).toEqual({ '2026-12': 2 });
+  });
+
+  it('summarises this week and this month for the Today screen', () => {
+    expect(d.today.week).toEqual({ workouts: 1, previousWorkouts: 1, volume: 73 * 24, previousVolume: 73 * 18 + 600 });
+    expect(d.today.month).toEqual({ key: '2026-12', records: 2, previousRecords: 0 });
+    expect(d.today).toMatchObject({ stalled: 0, inPlay: 3 });
+    expect(d.today.strip).toHaveLength(30);
+    expect(d.today.strip.at(-2)).toEqual({ date: '2026-12-15', kind: 'pull' });
+    expect(d.today.strip.at(-1)).toEqual({ date: '2026-12-16', kind: null });
+  });
+
+  it('lists records newest first and tags each exercise with its routine', () => {
+    expect(d.records.map((r) => [r.exercise, r.date])).toEqual([
+      [LAT, '2026-12-15'],
+      [LAT, '2026-12-08'],
+    ]);
+    expect(d.records[0]!.gain).toBeCloseTo(102.2 - 97.33, 1);
+    expect(d.exercises.every((e) => e.kind === 'pull')).toBe(true);
+  });
+
+  it('reports on each goal, and can start an exercise at its goal', () => {
+    const goals = [
+      { id: 'a', type: 'strength' as const, exercise: LAT, target: 110, start: '2026-12-05', deadline: '2027-03-01' },
+      { id: 'b', type: 'strength' as const, exercise: 'Nothing', target: 50, start: '2026-12-05', deadline: '2027-03-01' },
+      { id: 'c', type: 'consistency' as const, perWeek: 1, weeks: 4, start: '2026-11-30' },
+    ];
+    const g = deriveTraining({ workouts, today: '2026-12-16', muscles, goals, scopeFrom: 'goal' });
+    expect(g.goals.map((p) => [p.goal.id, p.status, Math.round(p.now)])).toEqual([
+      ['a', 'on', 102],
+      ['c', 'remaining', 3],
+    ]);
+    expect(g.exercises.find((e) => e.name === LAT)!.run!.since).toBe('2026-12-08');
+    expect(g.exercises.find((e) => e.name === 'Squat (Barbell)')!.run!.since).toBe('2026-12-01');
   });
 });

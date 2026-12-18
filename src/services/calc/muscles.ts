@@ -17,7 +17,7 @@ export type MuscleMap = Record<string, ExerciseMuscles | undefined>;
 
 /** The groups the Muscles screen shows. */
 export const MUSCLE_GROUPS = [
-  'shoulders', 'biceps', 'triceps', 'back', 'chest', 'quadriceps', 'forearms', 'glutes', 'hamstrings', 'calves', 'abs',
+  'shoulders', 'biceps', 'triceps', 'back', 'chest', 'quadriceps', 'forearms', 'glutes', 'hamstrings', 'calves', 'abs', 'traps',
 ] as const;
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 export type MuscleSets = Record<MuscleGroup, number>;
@@ -29,7 +29,7 @@ const GROUP_OF: Partial<Record<HevyMuscle, MuscleGroup>> = {
   triceps: 'triceps',
   lats: 'back',
   upper_back: 'back',
-  traps: 'back',
+  traps: 'traps',
   lower_back: 'back',
   chest: 'chest',
   quadriceps: 'quadriceps',
@@ -41,6 +41,9 @@ const GROUP_OF: Partial<Record<HevyMuscle, MuscleGroup>> = {
   calves: 'calves',
   abdominals: 'abs',
 };
+
+/** Weekly sets per muscle worth aiming for; the Muscles screen shades this band. */
+export const TARGET_SETS = { min: 10, max: 20 };
 
 const LEGS: ReadonlySet<MuscleGroup> = new Set(['quadriceps', 'glutes', 'hamstrings', 'calves']);
 
