@@ -1,3 +1,4 @@
+import { weekStreak } from '@/services/calc/consistency';
 import type { TopSet } from '@/services/calc/e1rm';
 import { headline, muscleHeadline, type Insight, type MuscleInsight } from '@/services/calc/insights';
 import { muscleLoad, normalize, weeklyMuscleSets, type ExerciseMuscles, type MuscleMap, type MuscleSets } from '@/services/calc/muscles';
@@ -5,7 +6,7 @@ import { currentRun, standing, type Standing } from '@/services/calc/plateau';
 import { loadStep, nextLoad, type NextLoad } from '@/services/calc/progression';
 import { bestByReps, exerciseTimelines, recordsByMonth, type ExerciseSession, type RepRecord } from '@/services/calc/records';
 import { workoutKinds, type WorkoutKind } from '@/services/calc/workoutKind';
-import type { RawWorkout } from '@/types/training';
+import type { RawSet, RawWorkout } from '@/types/training';
 import { addDays, dayOf, weekStart } from '@/utils/date';
 
 export interface DeriveTrainingInput {
@@ -48,7 +49,7 @@ export interface DerivedWorkout {
   /** Σ weight × reps in kg; warm-ups excluded. */
   volume: number;
   records: number;
-  rows: { exercise: string; top: TopSet | null; delta: number | null; isRecord: boolean; isNew: boolean }[];
+  rows: { exercise: string; sets: RawSet[]; top: TopSet | null; delta: number | null; isRecord: boolean; isNew: boolean }[];
 }
 
 export interface RecordEvent {
@@ -66,6 +67,8 @@ export interface DerivedToday {
   /** Stalled exercises out of those in play (trained in the last 8 weeks, with a 1RM). */
   stalled: number;
   inPlay: number;
+  /** Consecutive weeks with at least 4 workouts. */
+  weekStreak: number;
   /** The last 30 days, oldest first; kind is null on rest days. */
   strip: { date: string; kind: WorkoutKind | null }[];
   insight: Insight | null;
@@ -161,6 +164,7 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, scopeFro
       records: sessions.filter((s) => s.isRecord).length,
       rows: sessions.map((s) => ({
         exercise: s.exercise,
+        sets: s.sets,
         top: s.top,
         delta: s.delta,
         isRecord: s.isRecord,
@@ -205,6 +209,7 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, scopeFro
       month: { key: month, records: byMonth[month] ?? 0, previousRecords: byMonth[previousMonth] ?? 0 },
       stalled: withMax.filter((e) => e.standing.status === 'stalled').length,
       inPlay: withMax.length,
+      weekStreak: weekStreak(derivedWorkouts.map((w) => w.date), today),
       strip: Array.from({ length: 30 }, (_, i) => {
         const date = addDays(today, i - 29);
         return { date, kind: kindOn.get(date) ?? null };

@@ -2,8 +2,8 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/utils/cn';
 
 /** A surface panel: 4 px corners, 1 px outline, no shadow. */
-export function Card({ className, ...props }: ComponentProps<'div'>) {
-  return <div className={cn('rounded border border-border bg-surface', className)} {...props} />;
+export function Card({ className, as: Tag = 'div', ...props }: ComponentProps<'div'> & { as?: 'div' | 'article' | 'section' }) {
+  return <Tag className={cn('rounded border border-border bg-surface', className)} {...props} />;
 }
 
 /** Web panels wrap a section in a roomier card; on mobile the section stands bare. */

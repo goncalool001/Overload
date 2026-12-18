@@ -163,5 +163,21 @@
     "triceps": "Tríceps",
     "upper_back": "Costas",
     "other": "Outro"
+  },
+  "workouts": {
+    "title": "Treinos",
+    "previousMonth": "Mês anterior",
+    "nextMonth": "Mês seguinte",
+    "weekdays": "S T Q Q S S D",
+    "count": "Treinos",
+    "streak": "Semanas {{n}}+",
+    "records": "Recordes",
+    "minutes": "{{n}} min",
+    "sets_one": "{{count}} série",
+    "sets_other": "{{count}} séries",
+    "records_one": "{{count}} recorde",
+    "records_other": "{{count}} recordes",
+    "new": "novo",
+    "none": "Sem treinos neste mês"
   }
 }

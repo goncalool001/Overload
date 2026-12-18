@@ -163,5 +163,21 @@
     "triceps": "Triceps",
     "upper_back": "Upper back",
     "other": "Other"
+  },
+  "workouts": {
+    "title": "Workouts",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "weekdays": "M T W T F S S",
+    "count": "Workouts",
+    "streak": "Weeks {{n}}+",
+    "records": "Records",
+    "minutes": "{{n}} min",
+    "sets_one": "{{count}} set",
+    "sets_other": "{{count}} sets",
+    "records_one": "{{count}} record",
+    "records_other": "{{count}} records",
+    "new": "new",
+    "none": "No workouts this month"
   }
 }

@@ -104,6 +104,7 @@ describe.skipIf(!present)('demo validation (fixtures/workouts.csv)', () => {
 
   it('Today: 3 workouts this week after 5, and the latest records are from 16 December', () => {
     expect(d.today.week).toMatchObject({ workouts: 3, previousWorkouts: 5 });
+    expect(d.today.weekStreak).toBe(11);
     expect(d.today.month).toEqual({ key: '2026-12', records: 23, previousRecords: 22 });
     expect(d.records.slice(0, 5).map((r) => `${r.date} ${r.exercise}`)).toEqual([
       '2026-12-16 Rotator Cuff',
