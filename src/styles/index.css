@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+
+/* Tokens da identidade Overload (escuro por defeito). */
+@theme {
+  --color-bg: #0e0e0d;
+  --color-surface: #171716;
+  --color-border: #2b2a27;
+  --color-chalk: #ece8df;
+  --color-muted: #a39e93;
+  --color-subtle: #6f6a61;
+  --color-volt: #c8f031;
+  --color-down: #e5484d;
+
+  --color-push: #7fa7c9;
+  --color-pull: #a08bc2;
+  --color-lower: #d4a15a;
+  --color-compl: #e08a9a;
+  --color-full: #8a857b;
+
+  --font-display: 'Barlow Condensed', sans-serif;
+  --font-sans: Barlow, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-chalk);
+  font-family: var(--font-sans);
+}
+
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}

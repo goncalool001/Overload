@@ -1,0 +1,18 @@
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.local
+*.log
+
+# Env / secrets
+.env*
+!.env.example
+.vercel/
+
+# Dados pessoais: o export do Hevy nunca entra no repo
+fixtures/*
+!fixtures/.gitkeep
+
+.DS_Store
+Thumbs.db
