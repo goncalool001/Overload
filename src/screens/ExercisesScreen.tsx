@@ -37,15 +37,17 @@ export function ExercisesScreen() {
   // With nothing chosen the web layout opens the exercise with the most records in its run.
   const shown = selected ?? [...training.exercises].sort((a, b) => (b.run?.records ?? -1) - (a.run?.records ?? -1))[0]!;
   return (
+    // Fills the window: the list scrolls on its own and the open exercise stays put (main's padding is 5rem).
     // The list needs about 360 px for a name, a sparkline and a figure side by side.
-    <div className="grid grid-cols-[minmax(360px,1fr)_minmax(0,2fr)] items-start gap-5">
-      <div className="flex min-w-0 flex-col gap-5">
+    <div className="grid h-[calc(100dvh-5rem)] grid-cols-[minmax(360px,1fr)_minmax(0,2fr)] gap-5">
+      <div className="flex min-h-0 min-w-0 flex-col gap-5">
         {title}
-        <Card className="flex flex-col gap-4 p-5">
+        <Card className="flex min-h-0 flex-1 flex-col gap-4 p-5">
           <ExerciseList exercises={training.exercises} selected={shown.name} images={images} />
         </Card>
       </div>
-      <div className="flex min-w-0 flex-col gap-5">
+      {/* Taller than the window only for long histories: then it scrolls by itself, never with the list. */}
+      <div className="flex min-h-0 min-w-0 flex-col gap-5 overflow-y-auto">
         <ExerciseDetail key={shown.name} exercise={shown} wide image={images[shown.name]} />
       </div>
     </div>
