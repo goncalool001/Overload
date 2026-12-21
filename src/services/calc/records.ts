@@ -105,26 +105,23 @@ export function exerciseTimelines(
 }
 
 export interface RepRecord {
-  /** Threshold: the set had at least this many reps. */
+  /** Exact reps in the set. */
   reps: number;
   weight_kg: number;
   /** Day that weight was first lifted for that many reps. */
   date: string;
 }
 
-/** Heaviest weight lifted for at least N reps, for each threshold that was ever reached. */
-export function bestByReps(timeline: ExerciseSession[], thresholds: number[] = [8, 10, 12]): RepRecord[] {
-  return thresholds.flatMap((reps) => {
-    let best: RepRecord | null = null;
-    for (const s of timeline) {
-      for (const set of loadedSets(s.sets)) {
-        if (set.reps >= reps && (!best || set.weight_kg > best.weight_kg)) {
-          best = { reps, weight_kg: set.weight_kg, date: s.date };
-        }
-      }
+/** Heaviest weight lifted for exactly N reps, one row per rep count ever done, fewest reps first. */
+export function bestByReps(timeline: ExerciseSession[]): RepRecord[] {
+  const best = new Map<number, RepRecord>();
+  for (const s of timeline) {
+    for (const set of loadedSets(s.sets)) {
+      const current = best.get(set.reps);
+      if (!current || set.weight_kg > current.weight_kg) best.set(set.reps, { reps: set.reps, weight_kg: set.weight_kg, date: s.date });
     }
-    return best ? [best] : [];
-  });
+  }
+  return [...best.values()].sort((a, b) => a.reps - b.reps);
 }
 
 /** Records per calendar month ('YYYY-MM'), across all exercises. */

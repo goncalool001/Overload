@@ -61,16 +61,19 @@ describe('exerciseTimelines', () => {
 });
 
 describe('bestByReps', () => {
-  it('finds the heaviest weight for at least N reps and when it was first done', () => {
+  it('finds the heaviest weight for each exact rep count and when it was first done', () => {
     expect(bestByReps(lat)).toEqual([
       { reps: 8, weight_kg: 73, date: '2026-11-04' },
+      { reps: 9, weight_kg: 73, date: '2026-11-11' },
       { reps: 10, weight_kg: 73, date: '2026-11-11' },
+      { reps: 11, weight_kg: 73, date: '2026-12-02' },
       { reps: 12, weight_kg: 73, date: '2026-12-15' },
     ]);
   });
 
-  it('leaves out thresholds never reached', () => {
-    expect(bestByReps(lat.slice(0, 1))).toEqual([{ reps: 8, weight_kg: 73, date: '2026-11-04' }]);
+  it('counts exact reps, never "at least"', () => {
+    const t = exerciseTimelines([workout('2026-01-01', { Row: '60x8 50x12' })]).get('Row')!;
+    expect(bestByReps(t).map((r) => [r.reps, r.weight_kg])).toEqual([[8, 60], [12, 50]]);
   });
 });
 

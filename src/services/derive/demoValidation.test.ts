@@ -37,9 +37,11 @@ describe.skipIf(!present)('demo validation (fixtures/workouts.csv)', () => {
     expect(lat.run!.from).toBeCloseTo(50.4);
     expect(lat.run!.best).toBeCloseTo(102.2);
     expect(lat.run!.records).toBe(14);
-    expect(lat.repRecords).toEqual([
+    expect(lat.repRecords.filter((r) => r.reps >= 8 && r.reps <= 12)).toEqual([
       { reps: 8, weight_kg: 73, date: '2026-11-04' },
+      { reps: 9, weight_kg: 73, date: '2026-11-04' },
       { reps: 10, weight_kg: 73, date: '2026-11-11' },
+      { reps: 11, weight_kg: 73, date: '2026-12-02' },
       { reps: 12, weight_kg: 73, date: '2026-12-15' },
     ]);
     expect(lat.next).toEqual({ weight_kg: 73, reps: [12, 11], up: false });

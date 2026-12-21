@@ -137,7 +137,8 @@
     "play": "Retomar animação",
     "notFound": "Exercício não encontrado",
     "load": "Lastro",
-    "relative": "{{n}} × peso corporal"
+    "relative": "{{n}} × peso corporal",
+    "newInLast": "Recorde na última sessão"
   },
   "equipment": {
     "cable": "Cabo",
