@@ -2,6 +2,7 @@ import { GoogleAuthProvider, signInWithPopup } from 'firebase/auth';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Logo } from '@/components/shell/icons';
+import { LanguageToggle } from '@/components/shell/LanguageToggle';
 import { auth } from '@/firebase';
 
 /** The one way in: the Google account that owns the Hevy key. */
@@ -25,6 +26,7 @@ export function LoginScreen() {
       <button type="button" onClick={signIn} className="h-11 cursor-pointer rounded bg-volt px-5 text-[15px] font-semibold text-bg hover:bg-[#DAFF5C]">
         {t('login.google')}
       </button>
+      <LanguageToggle />
       {error && (
         <p role="alert" className="font-mono text-[12px] text-down">
           {t('login.failed')}

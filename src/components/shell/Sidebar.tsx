@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { NavLink } from 'react-router';
 import { IconData, Logo } from '@/components/shell/icons';
+import { LanguageToggle } from '@/components/shell/LanguageToggle';
 import { NAV } from '@/constants/nav';
 import { ROUTES } from '@/constants/routes';
 import { useFormatters } from '@/hooks/useFormatters';
@@ -38,6 +39,7 @@ export function Sidebar() {
           {t('nav.data')}
         </NavLink>
         <span className={`px-3 font-mono text-[11.5px] ${sync?.error ? 'text-down' : 'text-quiet'}`}>{status}</span>
+        <LanguageToggle className="mx-3 mt-2 self-start" />
       </div>
     </aside>
   );
