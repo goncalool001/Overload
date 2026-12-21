@@ -9,7 +9,7 @@ import { bestByReps, exerciseTimelines, recordsByMonth, type ExerciseSession, ty
 import { workoutKinds, type WorkoutKind } from '@/services/calc/workoutKind';
 import type { Goal } from '@/types/goal';
 import type { RawSet, RawWorkout } from '@/types/training';
-import { addDays, dayOf, weekStart } from '@/utils/date';
+import { addDays, dayOf, daysBetween, weekStart } from '@/utils/date';
 
 export interface DeriveTrainingInput {
   workouts: RawWorkout[];
@@ -66,7 +66,7 @@ export interface RecordEvent {
 }
 
 export interface DerivedToday {
-  /** Monday-to-Sunday week of `today` against the one before. */
+  /** Monday-to-Sunday week of `today` against the one before, up to the same weekday. */
   week: { workouts: number; previousWorkouts: number; volume: number; previousVolume: number };
   /** Calendar month of `today` against the one before. */
   month: { key: string; records: number; previousRecords: number };
@@ -205,7 +205,9 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, goals = 
   const byMonth = recordsByMonth(timelines.values());
 
   const monday = weekStart(today);
-  const inWeek = (start: string) => derivedWorkouts.filter((w) => w.date >= start && w.date <= addDays(start, 6));
+  // Last week only up to the same weekday: a Monday is never weighed against a whole week.
+  const sameDay = daysBetween(monday, today);
+  const inWeek = (start: string, days = 6) => derivedWorkouts.filter((w) => w.date >= start && w.date <= addDays(start, days));
   const volumeOf = (list: DerivedWorkout[]) => list.reduce((sum, w) => sum + w.volume, 0);
   const month = today.slice(0, 7);
   const previousMonth = addDays(`${month}-01`, -1).slice(0, 7);
@@ -221,9 +223,9 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, goals = 
     today: {
       week: {
         workouts: inWeek(monday).length,
-        previousWorkouts: inWeek(addDays(monday, -7)).length,
+        previousWorkouts: inWeek(addDays(monday, -7), sameDay).length,
         volume: volumeOf(inWeek(monday)),
-        previousVolume: volumeOf(inWeek(addDays(monday, -7))),
+        previousVolume: volumeOf(inWeek(addDays(monday, -7), sameDay)),
       },
       month: { key: month, records: byMonth[month] ?? 0, previousRecords: byMonth[previousMonth] ?? 0 },
       stalled: withMax.filter((e) => e.standing.status === 'stalled').length,

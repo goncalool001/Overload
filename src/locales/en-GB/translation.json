@@ -45,7 +45,8 @@
     "workoutsCount_one": "{{count}} workout",
     "workoutsCount_other": "{{count}} workouts",
     "rest": "rest",
-    "seeStalled": "See stalled →"
+    "seeStalled": "See stalled →",
+    "monthCount": "{{month}}: {{n}}"
   },
   "insight": {
     "kindStalled": "{{kind}} stalled since {{month}}",
@@ -133,7 +134,8 @@
     "pause": "Pause animation",
     "play": "Resume animation",
     "notFound": "Exercise not found",
-    "imageCredit": "Image: Hevy"
+    "imageCredit": "Image: Hevy",
+    "load": "Added load"
   },
   "equipment": {
     "cable": "Cable",
@@ -173,7 +175,7 @@
     "nextMonth": "Next month",
     "weekdays": "M T W T F S S",
     "count": "Workouts",
-    "streak": "Weeks {{n}}+",
+    "streak": "Weeks with {{n}}+ workouts",
     "records": "Records",
     "minutes": "{{n}} min",
     "sets_one": "{{count}} set",

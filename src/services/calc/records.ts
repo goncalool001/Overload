@@ -1,6 +1,7 @@
 import { loadedSets, topSet, type TopSet } from '@/services/calc/e1rm';
 import type { RawSet, RawWorkout } from '@/types/training';
-import { dayOf } from '@/utils/date';
+import { IDLE_WEEKS } from '@/services/calc/plateau';
+import { dayOf, daysBetween } from '@/utils/date';
 
 /** One exercise in one workout, placed on that exercise's timeline. */
 export interface ExerciseSession {
@@ -69,16 +70,19 @@ export function exerciseTimelines(
   for (const timeline of timelines.values()) {
     let best: number | null = null;
     let previous: number | null = null;
+    let previousDate = '';
     for (const s of timeline) {
       if (!s.top) continue;
       const e1rm = s.top.e1rm;
-      if (previous !== null) s.delta = e1rm - previous;
+      // After 8+ weeks away the last session says little (another machine, another grip): no delta.
+      if (previous !== null && daysBetween(previousDate, s.date) < IDLE_WEEKS * 7) s.delta = e1rm - previous;
       if (best !== null && e1rm > best + EPSILON) {
         s.isRecord = true;
         s.gain = e1rm - best;
       }
       best = best === null ? e1rm : Math.max(best, e1rm);
       previous = e1rm;
+      previousDate = s.date;
     }
   }
   return timelines;

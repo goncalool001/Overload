@@ -10,6 +10,9 @@ const BY_TAG: [RegExp, Equipment][] = [
   [/assisted/i, 'assisted'],
 ];
 
+/** Pull ups, dips…: Hevy logs only the added load, so a % of it says nothing about strength. */
+export const isWeighted = (title: string): boolean => equipmentOf(title) === 'weighted';
+
 /** Hevy names the equipment in brackets: "Lat Pulldown (Cable)" → cable. */
 export function equipmentOf(title: string): Equipment | null {
   const tag = /\(([^)]+)\)\s*$/.exec(title)?.[1];

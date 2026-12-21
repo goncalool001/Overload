@@ -79,3 +79,14 @@ describe('recordsByMonth', () => {
     expect(recordsByMonth(timelines.values())).toEqual({ '2026-11': 1, '2026-12': 2 });
   });
 });
+
+describe('deltas', () => {
+  it('skip a comparison across a break of 8 weeks or more', () => {
+    const t = exerciseTimelines([
+      workout('2026-10-13', { Curl: '50x12' }),
+      workout('2026-12-16', { Curl: '14x11' }),
+      workout('2026-12-20', { Curl: '15x11' }),
+    ]).get('Curl')!;
+    expect(t.map((s) => s.delta?.toFixed(1))).toEqual([undefined, undefined, '1.4']);
+  });
+});

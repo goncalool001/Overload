@@ -4,7 +4,6 @@ import { Anatomy } from '@/components/charts/Anatomy';
 import { ProgressChart } from '@/components/charts/ProgressChart';
 import { e1rmSeries } from '@/components/charts/progressGeometry';
 import { IconData, Logo } from '@/components/shell/icons';
-import { ScopeSelect } from '@/components/shell/ScopeSelect';
 import { Eyebrow, Panel, SectionTitle } from '@/components/ui/Card';
 import { ScreenState } from '@/components/ui/ScreenState';
 import { exercisePath, ROUTES } from '@/constants/routes';
@@ -60,7 +59,6 @@ export function TodayScreen() {
             <span className="font-display text-[24px] font-bold tracking-[0.5px]">OVERLOAD</span>
           </div>
           <div className="flex gap-2">
-            <ScopeSelect />
             <Link to={ROUTES.data} aria-label={t('nav.data')} className="flex size-9 items-center justify-center rounded border border-border text-muted">
               <IconData size={18} />
             </Link>
@@ -82,10 +80,7 @@ export function TodayScreen() {
     .sort((a, b) => b.run!.records - a.run!.records)[0];
   return (
     <>
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        {headline}
-        <ScopeSelect />
-      </div>
+      {headline}
       <div className="grid grid-cols-12 items-start gap-5 *:min-w-0">
         <div className="col-span-12">
           <KpiGrid today={training.today} wide />

@@ -12,7 +12,7 @@ import { useRunHeadline } from '@/screens/TodayScreen';
 import type { ExerciseSession } from '@/services/calc/records';
 import type { DerivedExercise } from '@/services/derive/deriveTraining';
 import { cn } from '@/utils/cn';
-import { equipmentOf } from '@/utils/exercise';
+import { equipmentOf, isWeighted } from '@/utils/exercise';
 
 const METRICS: Metric[] = ['e1rm', 'weight', 'volume', 'reps'];
 const PREVIEW = 8;
@@ -59,7 +59,9 @@ function Progress({ exercise }: { exercise: DerivedExercise }) {
       {exercise.run && (
         <section className="flex flex-col gap-1.5">
           <h2 className="font-display text-[32px] leading-none font-bold">
-            1RM <span className="text-volt">{headline(exercise.run).change}</span> {headline(exercise.run).since}
+            {isWeighted(exercise.name) ? t('exercises.load') : '1RM'}{' '}
+            <span className="text-volt">{isWeighted(exercise.name) ? `${f.signed(exercise.run.best - exercise.run.from)} kg` : headline(exercise.run).change}</span>{' '}
+            {headline(exercise.run).since}
           </h2>
           <p className="font-mono text-[13px] text-muted">
             {f.number(exercise.run.from)} → {f.kg(exercise.run.best)} · {t('exercises.records', { count: exercise.run.records })}
@@ -100,8 +102,7 @@ function NextLoad({ exercise }: { exercise: DerivedExercise }) {
     <section className="flex flex-col gap-2 rounded border border-volt p-4">
       <p className="font-mono text-[11.5px] tracking-[0.08em] text-volt uppercase">{t('exercises.next')}</p>
       <p className="font-display text-[34px] leading-none font-bold">
-        {weight} × {next.reps}
-        {Array.from({ length: next.sets - 1 }, () => ` · × ${next.reps}`).join('')}
+        {weight} × {next.reps.join(' · ')}
       </p>
     </section>
   );

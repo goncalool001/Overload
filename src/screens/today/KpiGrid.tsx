@@ -19,7 +19,8 @@ export function KpiGrid({ today, wide }: { today: DerivedToday; wide: boolean })
   const { t } = useTranslation();
   const f = useFormatters();
   const { week, month } = today;
-  const volumeChange = week.previousVolume ? week.volume / week.previousVolume - 1 : null;
+  // No change to show until this week has a workout: an empty Monday is not a 100% drop.
+  const volumeChange = week.workouts && week.previousVolume ? week.volume / week.previousVolume - 1 : null;
   return (
     <section className={cn('grid gap-2.5', wide ? 'grid-cols-4' : 'grid-cols-2')}>
       <Kpi label={t('today.workouts')} value={String(week.workouts)} note={t('today.previous', { n: week.previousWorkouts })} />
@@ -27,7 +28,7 @@ export function KpiGrid({ today, wide }: { today: DerivedToday; wide: boolean })
         label={t('today.records')}
         value={String(month.records)}
         valueClass="text-volt"
-        note={`${previousMonthLabel(month.key, f.monthShort)} ${month.previousRecords}`}
+        note={t('today.monthCount', { month: previousMonthLabel(month.key, f.monthShort), n: month.previousRecords })}
       />
       <Kpi
         label={t('today.volume')}

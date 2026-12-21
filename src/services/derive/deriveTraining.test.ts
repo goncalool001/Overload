@@ -29,7 +29,7 @@ describe('deriveTraining', () => {
     expect(lat.run!.from).toBeCloseTo(93.33);
     expect(lat.run!.best).toBeCloseTo(102.2);
     expect(lat.standing.status).toBe('active');
-    expect(lat.next).toEqual({ weight_kg: 75.5, reps: 8, sets: 2, up: true });
+    expect(lat.next).toEqual({ weight_kg: 75.5, reps: [8, 8], up: true });
   });
 
   it('cuts each run to the scope', () => {

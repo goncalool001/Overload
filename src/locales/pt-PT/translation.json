@@ -45,7 +45,8 @@
     "workoutsCount_one": "{{count}} treino",
     "workoutsCount_other": "{{count}} treinos",
     "rest": "descanso",
-    "seeStalled": "Ver estagnados →"
+    "seeStalled": "Ver estagnados →",
+    "monthCount": "{{month}}: {{n}}"
   },
   "insight": {
     "kindStalled": "{{kind}} parado desde {{month}}",
@@ -133,7 +134,8 @@
     "pause": "Pausar animação",
     "play": "Retomar animação",
     "notFound": "Exercício não encontrado",
-    "imageCredit": "Imagem: Hevy"
+    "imageCredit": "Imagem: Hevy",
+    "load": "Lastro"
   },
   "equipment": {
     "cable": "Cabo",
@@ -173,7 +175,7 @@
     "nextMonth": "Mês seguinte",
     "weekdays": "S T Q Q S S D",
     "count": "Treinos",
-    "streak": "Semanas {{n}}+",
+    "streak": "Semanas com {{n}}+ treinos",
     "records": "Recordes",
     "minutes": "{{n}} min",
     "sets_one": "{{count}} série",
