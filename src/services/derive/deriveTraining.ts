@@ -1,4 +1,7 @@
+import { bodyWeightOn, type WeighIn } from '@/services/calc/bodyWeight';
 import { weekStreak } from '@/services/calc/consistency';
+import { nextKind } from '@/services/calc/nextWorkout';
+import { bodyLoad } from '@/utils/exercise';
 import type { TopSet } from '@/services/calc/e1rm';
 import { consistencyProgress, strengthProgress, type GoalProgress } from '@/services/calc/goals';
 import { headline, muscleHeadline, type Insight, type MuscleInsight } from '@/services/calc/insights';
@@ -19,6 +22,8 @@ export interface DeriveTrainingInput {
   /** Confirmed variant groups: variant title → movement it counts as. */
   groups?: Record<string, string>;
   goals?: Goal[];
+  /** Weigh-ins, oldest first: they put the body into pull-up and dip 1RMs. */
+  weighIns?: WeighIn[];
   /**
    * First day in scope; each exercise's run is cut to it. A day, 'goal' to
    * start each exercise at its own strength goal, or nothing for the whole run.
@@ -31,6 +36,8 @@ export interface DerivedExercise {
   muscles: ExerciseMuscles | undefined;
   /** The routine it is most often part of. */
   kind: WorkoutKind;
+  /** A weighted pull up or dip without weigh-ins: its 1RM is the added load only. */
+  addedLoadOnly: boolean;
   /** Sessions, oldest first. */
   timeline: ExerciseSession[];
   standing: Standing;
@@ -73,6 +80,8 @@ export interface DerivedToday {
   /** Stalled exercises out of those in play (trained in the last 8 weeks, with a 1RM). */
   stalled: number;
   inPlay: number;
+  /** The routine that usually comes next, and the exercises of its latest session. */
+  next: { kind: WorkoutKind; date: string; exercises: string[] } | null;
   /** Consecutive weeks with at least 4 workouts. */
   weekStreak: number;
   /** The last 30 days, oldest first; kind is null on rest days. */
@@ -82,6 +91,8 @@ export interface DerivedToday {
 
 export interface DerivedTraining {
   totals: { workouts: number; sets: number; exercises: number };
+  /** Latest body weight, kg; null without weigh-ins. */
+  bodyWeight: number | null;
   /** One entry per goal, in the order they were set; goals on unknown exercises are left out. */
   goals: GoalProgress[];
   today: DerivedToday;
@@ -111,6 +122,15 @@ export interface DerivedTraining {
 
 const MUSCLE_WEEKS = 4;
 
+/** What to train next: the usual routine after the last one, over the last 12 weeks, as last done. */
+function nextWorkout(newestFirst: DerivedWorkout[], today: string): DerivedToday['next'] {
+  // Full body sessions sit outside the Push / Pull / Complementar / Lower rotation: they would only add noise.
+  const recent = newestFirst.filter((w) => w.date > addDays(today, -12 * 7) && w.kind !== 'full').reverse();
+  const kind = nextKind(recent.map((w) => w.kind));
+  const model = kind && recent.findLast((w) => w.kind === kind);
+  return model ? { kind: model.kind, date: model.date, exercises: model.rows.map((r) => r.exercise) } : null;
+}
+
 /** The value that appears most; the latest one wins a tie. */
 function mostCommon<T>(values: T[]): T {
   const counts = new Map<T, number>();
@@ -127,8 +147,8 @@ function mostCommon<T>(values: T[]): T {
  * Pure orchestrator: everything the screens show, derived from the raw
  * workouts. Nothing here is stored; no screen recomputes any of it.
  */
-export function deriveTraining({ workouts, today, muscles, groups = {}, goals = [], scopeFrom = '' }: DeriveTrainingInput): DerivedTraining {
-  const timelines = exerciseTimelines(workouts, groups);
+export function deriveTraining({ workouts, today, muscles, groups = {}, goals = [], weighIns = [], scopeFrom = '' }: DeriveTrainingInput): DerivedTraining {
+  const timelines = exerciseTimelines(workouts, groups, weighIns.length ? (day) => bodyWeightOn(weighIns, day) : undefined);
   const goalStart = new Map(goals.flatMap((g) => (g.type === 'strength' ? [[g.exercise, g.start] as const] : [])));
 
   const kinds = workoutKinds(workouts);
@@ -140,6 +160,7 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, goals = 
       name,
       muscles: muscles[name],
       kind: mostCommon(timeline.map((s) => kinds.get(s.workoutId)!)),
+      addedLoadOnly: !weighIns.length && bodyLoad(name) === 'weighted',
       timeline,
       standing: standing(timeline, today)!,
       run: run.length
@@ -230,6 +251,7 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, goals = 
       month: { key: month, records: byMonth[month] ?? 0, previousRecords: byMonth[previousMonth] ?? 0 },
       stalled: withMax.filter((e) => e.standing.status === 'stalled').length,
       inPlay: withMax.length,
+      next: nextWorkout(derivedWorkouts, today),
       weekStreak: weekStreak(workoutDays, today),
       strip: Array.from({ length: 30 }, (_, i) => {
         const date = addDays(today, i - 29);
@@ -237,6 +259,7 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, goals = 
       }),
       insight: headline(exercises, today),
     },
+    bodyWeight: weighIns.length ? bodyWeightOn(weighIns, today) : null,
     goals: goalProgress,
     records,
     exercises,

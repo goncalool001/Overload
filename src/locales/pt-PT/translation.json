@@ -46,7 +46,10 @@
     "workoutsCount_other": "{{count}} treinos",
     "rest": "descanso",
     "seeStalled": "Ver estagnados →",
-    "monthCount": "{{month}}: {{n}}"
+    "monthCount": "{{month}}: {{n}}",
+    "next": "Próximo treino",
+    "nextAsOn": "como em {{day}}",
+    "nextUp": "sobe o peso"
   },
   "insight": {
     "kindStalled": "{{kind}} parado desde {{month}}",
@@ -70,8 +73,6 @@
   "muscles": {
     "last4": "Músculos · 4 semanas",
     "perMax": "séries / máx",
-    "scale": "1 = {{n}} séries/sem",
-    "credit": "Anatomia: react-body-highlighter · MIT",
     "aria": "Anatomia, frente e costas, com cada músculo iluminado pelas séries das últimas 4 semanas",
     "setsPerWeek": "{{name}}: {{n}} séries/semana",
     "group": {
@@ -104,7 +105,8 @@
     "weekOf": "{{name}} · semana de {{week}}: {{n}} séries",
     "legend": "{{n}} séries",
     "legsInsight": "Pernas: {{n}} séries por semana",
-    "lowInsight": "{{name}}: {{n}} séries por semana"
+    "lowInsight": "{{name}}: {{n}} séries por semana",
+    "unit": "séries/sem"
   },
   "exercises": {
     "title": "Exercícios",
@@ -134,8 +136,8 @@
     "pause": "Pausar animação",
     "play": "Retomar animação",
     "notFound": "Exercício não encontrado",
-    "imageCredit": "Imagem: Hevy",
-    "load": "Lastro"
+    "load": "Lastro",
+    "relative": "{{n}} × peso corporal"
   },
   "equipment": {
     "cable": "Cabo",
@@ -286,5 +288,6 @@
     "e1rm": "1RM estimado",
     "progress": "{{n}}% do alvo",
     "expected": "hoje devias estar em {{n}}%"
-  }
+  },
+  "credits": "Anatomia: react-body-highlighter (MIT) · Imagens dos exercícios: Hevy"
 }

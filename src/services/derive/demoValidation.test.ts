@@ -97,6 +97,10 @@ describe.skipIf(!present)('demo validation (fixtures/workouts.csv)', () => {
     ]);
   });
 
+  it('suggests Push after the Complementar of 16 December', () => {
+    expect(d.today.next).toMatchObject({ kind: 'push', date: '2026-12-14' });
+  });
+
   it('has 12 stalled exercises out of 37 in play', () => {
     expect(d.exercises.filter((e) => e.standing.status === 'stalled')).toHaveLength(12);
     expect(d.today).toMatchObject({ stalled: 12, inPlay: 37 });

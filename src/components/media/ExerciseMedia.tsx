@@ -64,7 +64,6 @@ export function ExerciseFigure({ src, name }: { src?: string; name: string }) {
           </svg>
         )}
       </div>
-      {image.src && <figcaption className="font-mono text-[11px] text-muted">{t('exercises.imageCredit')}</figcaption>}
     </figure>
   );
 }

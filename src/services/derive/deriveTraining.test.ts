@@ -102,4 +102,28 @@ describe('deriveTraining', () => {
     expect(g.exercises.find((e) => e.name === LAT)!.run!.since).toBe('2026-12-08');
     expect(g.exercises.find((e) => e.name === 'Squat (Barbell)')!.run!.since).toBe('2026-12-01');
   });
+
+  it('puts the body into pull ups once there are weigh-ins, and knows the latest weight', () => {
+    const w = [workout('2026-12-07', { 'Pull Up (Weighted)': '20x5' })];
+    const plain = deriveTraining({ workouts: w, today: '2026-12-16', muscles });
+    const withBody = deriveTraining({ workouts: w, today: '2026-12-16', muscles, weighIns: [{ date: '2026-12-01', weight_kg: 80 }] });
+    expect(plain.exercises[0]!.run!.best).toBeCloseTo(23.3, 1);
+    expect(withBody.exercises[0]!.run!.best).toBeCloseTo(116.7, 1);
+    expect([plain.bodyWeight, withBody.bodyWeight]).toEqual([null, 80]);
+  });
+
+  it('suggests the next routine from the rotation, with the exercises of its last session', () => {
+    const rotation = [
+      workout('2026-12-01', { Press: '50x10' }, 'Push'),
+      workout('2026-12-02', { [LAT]: '70x10' }, 'Pull'),
+      workout('2026-12-03', { 'Squat (Barbell)': '80x8' }, 'Lower'),
+      workout('2026-12-08', { Press: '52x10', Fly: '20x12' }, 'Push'),
+      workout('2026-12-09', { [LAT]: '72x10' }, 'Pull'),
+    ];
+    expect(deriveTraining({ workouts: rotation, today: '2026-12-10', muscles }).today.next).toEqual({
+      kind: 'lower',
+      date: '2026-12-03',
+      exercises: ['Squat (Barbell)'],
+    });
+  });
 });

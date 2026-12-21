@@ -46,7 +46,10 @@
     "workoutsCount_other": "{{count}} workouts",
     "rest": "rest",
     "seeStalled": "See stalled →",
-    "monthCount": "{{month}}: {{n}}"
+    "monthCount": "{{month}}: {{n}}",
+    "next": "Next workout",
+    "nextAsOn": "as on {{day}}",
+    "nextUp": "weight goes up"
   },
   "insight": {
     "kindStalled": "{{kind}} stalled since {{month}}",
@@ -70,8 +73,6 @@
   "muscles": {
     "last4": "Muscles · 4 weeks",
     "perMax": "sets / max",
-    "scale": "1 = {{n}} sets/wk",
-    "credit": "Anatomy: react-body-highlighter · MIT",
     "aria": "Anatomy, front and back, each muscle lit by its sets over the last 4 weeks",
     "setsPerWeek": "{{name}}: {{n}} sets/week",
     "group": {
@@ -104,7 +105,8 @@
     "weekOf": "{{name}} · week of {{week}}: {{n}} sets",
     "legend": "{{n}} sets",
     "legsInsight": "Legs: {{n}} sets a week",
-    "lowInsight": "{{name}}: {{n}} sets a week"
+    "lowInsight": "{{name}}: {{n}} sets a week",
+    "unit": "sets/wk"
   },
   "exercises": {
     "title": "Exercises",
@@ -134,8 +136,8 @@
     "pause": "Pause animation",
     "play": "Resume animation",
     "notFound": "Exercise not found",
-    "imageCredit": "Image: Hevy",
-    "load": "Added load"
+    "load": "Added load",
+    "relative": "{{n}} × body weight"
   },
   "equipment": {
     "cable": "Cable",
@@ -286,5 +288,6 @@
     "e1rm": "Estimated 1RM",
     "progress": "{{n}}% of target",
     "expected": "today you should be at {{n}}%"
-  }
+  },
+  "credits": "Anatomy: react-body-highlighter (MIT) · Exercise images: Hevy"
 }

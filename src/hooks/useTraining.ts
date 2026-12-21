@@ -69,7 +69,7 @@ export function useTraining(): UseTraining {
   const groups = useUiStore((s) => s.groups);
   const scopeFrom = scope === '12w' ? addDays(today, 1 - 12 * 7) : scope === 'goal' ? 'goal' : undefined;
   const training = useMemo(
-    () => (data ? deriveTraining({ workouts: data.workouts, muscles: data.muscles, today, goals, groups, scopeFrom }) : null),
+    () => (data ? deriveTraining({ workouts: data.workouts, muscles: data.muscles, weighIns: data.weighIns, today, goals, groups, scopeFrom }) : null),
     [data, today, goals, groups, scopeFrom],
   );
   return {

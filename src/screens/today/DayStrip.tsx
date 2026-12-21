@@ -3,8 +3,9 @@ import { SectionTitle } from '@/components/ui/Card';
 import { KIND_COLOR, KINDS } from '@/constants/kinds';
 import { useFormatters } from '@/hooks/useFormatters';
 import type { DerivedToday } from '@/services/derive/deriveTraining';
+import { daysBetween, weekStart } from '@/utils/date';
 
-/** The last 30 days, one cell a day, coloured by routine. */
+/** The last 30 days on a Monday-to-Sunday grid, one cell a day, coloured by routine. */
 export function DayStrip({ strip }: { strip: DerivedToday['strip'] }) {
   const { t } = useTranslation();
   const f = useFormatters();
@@ -14,14 +15,25 @@ export function DayStrip({ strip }: { strip: DerivedToday['strip'] }) {
         <SectionTitle>{t('today.days30')}</SectionTitle>
         <span className="font-mono text-[12px] text-muted">{t('today.workoutsCount', { count: strip.filter((d) => d.kind).length })}</span>
       </div>
-      <div className="grid grid-cols-10 gap-1">
+      <div className="grid grid-cols-7 gap-1 text-center font-mono text-[11px] text-quiet" aria-hidden="true">
+        {t('workouts.weekdays')
+          .split(' ')
+          .map((d, i) => (
+            <span key={i}>{d}</span>
+          ))}
+      </div>
+      <div className="grid grid-cols-7 gap-1">
+        {/* Blank cells up to the first day's weekday, so every column is one day of the week. */}
+        {Array.from({ length: strip[0] ? daysBetween(weekStart(strip[0].date), strip[0].date) : 0 }, (_, i) => (
+          <div key={`blank-${i}`} />
+        ))}
         {strip.map(({ date, kind }) => (
           <div
             key={date}
             data-tip={f.weekday(date)}
             data-tip-value={kind ? t(`kind.${kind}`) : t('today.rest')}
             data-tip-color={kind ? KIND_COLOR[kind] : undefined}
-            className="flex aspect-square items-end rounded-[3px] border p-[3px]"
+            className="flex aspect-[4/3] items-end rounded-[3px] border p-[3px]"
             style={kind ? { background: KIND_COLOR[kind], borderColor: KIND_COLOR[kind] } : { borderColor: 'var(--color-border)' }}
           >
             <span className={`font-mono text-[9.5px] leading-none ${kind ? 'text-bg' : 'text-quiet'}`}>

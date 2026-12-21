@@ -14,6 +14,7 @@ import type { DerivedExercise } from '@/services/derive/deriveTraining';
 import { DayStrip } from '@/screens/today/DayStrip';
 import { InsightCard } from '@/screens/today/InsightCard';
 import { KpiGrid } from '@/screens/today/KpiGrid';
+import { NextWorkout } from '@/screens/today/NextWorkout';
 import { RecordsList } from '@/screens/today/RecordsList';
 
 /** The run in words: "×2" once the 1RM has doubled, "+33%" before that, and "desde março". */
@@ -49,6 +50,7 @@ export function TodayScreen() {
   const strip = <DayStrip strip={training.today.strip} />;
   const records = <RecordsList records={training.records.slice(0, 4)} />;
   const insight = <InsightCard insight={training.today.insight} />;
+  const next = training.today.next && <NextWorkout next={training.today.next} exercises={training.exercises} />;
 
   if (!wide) {
     return (
@@ -66,34 +68,31 @@ export function TodayScreen() {
         </header>
         {headline}
         <KpiGrid today={training.today} wide={false} />
+        {insight}
+        {next}
         {strip}
         {records}
-        {insight}
       </>
     );
   }
 
   // The web layout also features the exercise with the most records in its current run, and the muscle picture.
-  // Weighted bodyweight lifts are left out: their 1RM is only the added load, so "×8" would mislead.
+  // A weighted lift without weigh-ins is left out: its 1RM is only the added load, so "×8" would mislead.
   const featured = training.exercises
-    .filter((e) => e.run && e.standing.status !== 'idle' && !/\(weighted\)/i.test(e.name))
+    .filter((e) => e.run && e.standing.status !== 'idle' && !e.addedLoadOnly)
     .sort((a, b) => b.run!.records - a.run!.records)[0];
   return (
     <>
       {headline}
+      {/* Two stacked columns rather than rows, so a short card never leaves a hole beside a tall one. */}
       <div className="grid grid-cols-12 items-start gap-5 *:min-w-0">
         <div className="col-span-12">
           <KpiGrid today={training.today} wide />
         </div>
-        <div className="col-span-5">
-          <Panel wide>{strip}</Panel>
-        </div>
-        <div className="col-span-4">
-          <Panel wide>{records}</Panel>
-        </div>
-        <div className="col-span-3">{insight}</div>
+        <div className="col-span-7 flex flex-col gap-5">
+          {next && <Panel wide>{next}</Panel>}
         {featured && (
-          <div className="col-span-8">
+          <div>
             <Panel wide>
               <div className="flex items-baseline justify-between gap-3">
                 <Link to={exercisePath(featured.name)}>
@@ -107,7 +106,11 @@ export function TodayScreen() {
             </Panel>
           </div>
         )}
-        <div className={featured ? 'col-span-4' : 'col-span-5'}>
+          <Panel wide>{records}</Panel>
+        </div>
+        <div className="col-span-5 flex flex-col gap-5">
+          {insight}
+          <Panel wide>{strip}</Panel>
           <Panel wide>
             <section className="flex flex-col gap-2.5">
               <div className="flex items-baseline justify-between">
