@@ -132,9 +132,15 @@ function RepRecords({ exercise }: { exercise: DerivedExercise }) {
         <tbody className="font-mono">
           {exercise.repRecords.map((r) => (
             <tr key={r.reps}>
-              <td className={cell}>{r.reps}+</td>
+              <td className={cell}>{r.reps}</td>
               {/* Volt when it was set in the latest session. */}
-              <td className={cn(cell, 'text-right', r.date === last && 'text-volt')}>{f.kg(r.weight_kg, Number.isInteger(r.weight_kg) ? 0 : 1)}</td>
+              <td
+                className={cn(cell, 'text-right', r.date === last && 'text-volt')}
+                data-tip={r.date === last ? t('exercises.newInLast') : undefined}
+                data-tip-tone={r.date === last ? 'up' : undefined}
+              >
+                {f.kg(r.weight_kg, Number.isInteger(r.weight_kg) ? 0 : 1)}
+              </td>
               <td className={cn(cell, 'text-right text-muted')}>{f.day(r.date)}</td>
             </tr>
           ))}

@@ -137,7 +137,8 @@
     "play": "Resume animation",
     "notFound": "Exercise not found",
     "load": "Added load",
-    "relative": "{{n}} × body weight"
+    "relative": "{{n}} × body weight",
+    "newInLast": "Record in the latest session"
   },
   "equipment": {
     "cable": "Cable",
