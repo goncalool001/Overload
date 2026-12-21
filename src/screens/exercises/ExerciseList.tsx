@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router';
 import { ExerciseThumb } from '@/components/media/ExerciseMedia';
@@ -42,6 +42,11 @@ export function ExerciseList({ exercises, selected, images }: Props) {
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<(typeof SORTS)[number]>('progress');
+  const list = useRef<HTMLDivElement>(null);
+  // Keep the open exercise in sight inside the list, e.g. after following a link to it.
+  useEffect(() => {
+    list.current?.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'nearest' });
+  }, [selected]);
   const filter = (FILTERS as readonly string[]).includes(params.get('f') ?? '') ? (params.get('f') as Filter) : 'all';
 
   const rows = useMemo(() => {
@@ -100,7 +105,8 @@ export function ExerciseList({ exercises, selected, images }: Props) {
         ↓ {t(`exercises.sort.${sort}`)}
       </button>
 
-      <div className="flex flex-col">
+      {/* In the web layout this is the part that scrolls; px-2 leaves room for the selected row's highlight. */}
+      <div ref={list} className="-mx-2 flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-2">
         {rows.length === 0 && <p className="py-3 text-[14px] text-muted">{t('exercises.none')}</p>}
         {rows.map((e) => {
           const stale = e.standing.status !== 'active';
