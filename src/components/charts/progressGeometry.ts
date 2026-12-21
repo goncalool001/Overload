@@ -10,6 +10,8 @@ const STEPS = [1, 2.5, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2500, 5000, 10000
 /** One session on the chart. `highlight` marks a new best. */
 export interface ChartPoint {
   key: string;
+  /** The set behind the value, when one set defines it. */
+  set?: { weight_kg: number | null; reps: number | null };
   date: string;
   value: number;
   highlight: boolean;
@@ -22,7 +24,7 @@ export interface ProgressGeometry {
   yTicks: { y: number; value: number }[];
   xTicks: { x: number; day: string }[];
   /** Longest stretch without a record, when it reaches 4 weeks. */
-  stall: { x: number; width: number; weeks: number } | null;
+  stall: { x: number; width: number; weeks: number; from: string; to: string } | null;
   best: number;
 }
 
@@ -62,7 +64,7 @@ export function progressGeometry(series: ChartPoint[]): ProgressGeometry | null 
   for (let i = 1; i < stops.length; i++) {
     const days = daysBetween(stops[i - 1]!, stops[i]!);
     if (days >= 28 && days / 7 > (stall?.weeks ?? 0)) {
-      stall = { x: x(stops[i - 1]!), width: x(stops[i]!) - x(stops[i - 1]!), weeks: days / 7 };
+      stall = { x: x(stops[i - 1]!), width: x(stops[i]!) - x(stops[i - 1]!), weeks: days / 7, from: stops[i - 1]!, to: stops[i]! };
     }
   }
   if (stall) stall.weeks = Math.floor(stall.weeks);
@@ -89,13 +91,13 @@ interface Session {
   date: string;
   volume: number;
   isRecord: boolean;
-  top: { e1rm: number } | null;
+  top: { e1rm: number; weight_kg: number; reps: number } | null;
   sets: { type: string; weight_kg: number | null; reps: number | null }[];
 }
 
 /** Estimated 1RM per session; records are the all-time ones the timeline already marked. */
 export const e1rmSeries = (sessions: Session[]): ChartPoint[] =>
-  sessions.flatMap((s) => (s.top ? [{ key: s.workoutId, date: s.date, value: s.top.e1rm, highlight: s.isRecord }] : []));
+  sessions.flatMap((s) => (s.top ? [{ key: s.workoutId, date: s.date, value: s.top.e1rm, highlight: s.isRecord, set: { weight_kg: s.top.weight_kg, reps: s.top.reps } }] : []));
 
 /** Any metric per session. Outside the 1RM, a highlight is a new best within the series. */
 export function metricSeries(sessions: Session[], metric: Metric): ChartPoint[] {
@@ -103,13 +105,12 @@ export function metricSeries(sessions: Session[], metric: Metric): ChartPoint[] 
   let best = -Infinity;
   return sessions.flatMap((s) => {
     const working = s.sets.filter((set) => set.type !== 'warmup');
-    const value =
-      metric === 'volume'
-        ? s.volume
-        : Math.max(0, ...working.map((set) => (metric === 'weight' ? set.weight_kg : set.reps) ?? 0));
+    const field = metric === 'weight' ? 'weight_kg' : 'reps';
+    const top = working.reduce<(typeof working)[number] | undefined>((best, set) => ((set[field] ?? 0) > (best?.[field] ?? 0) ? set : best), undefined);
+    const value = metric === 'volume' ? s.volume : (top?.[field] ?? 0);
     if (value <= 0) return [];
     const highlight = value > best;
     best = Math.max(best, value);
-    return [{ key: s.workoutId, date: s.date, value, highlight }];
+    return [{ key: s.workoutId, date: s.date, value, highlight, set: metric === 'volume' || !top ? undefined : { weight_kg: top.weight_kg, reps: top.reps } }];
   });
 }

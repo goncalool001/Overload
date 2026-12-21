@@ -32,9 +32,11 @@ interface Props {
   exercises: DerivedExercise[];
   /** Name of the exercise open beside the list (web layout). */
   selected?: string;
+  /** Exercise title → still image. */
+  images: Record<string, string>;
 }
 
-export function ExerciseList({ exercises, selected }: Props) {
+export function ExerciseList({ exercises, selected, images }: Props) {
   const { t } = useTranslation();
   const f = useFormatters();
   const [params, setParams] = useSearchParams();
@@ -113,7 +115,7 @@ export function ExerciseList({ exercises, selected }: Props) {
                 selected === e.name && '-mx-2 rounded bg-bg px-2',
               )}
             >
-              <ExerciseThumb />
+              <ExerciseThumb src={images[e.name]} />
               <div className="flex min-w-0 flex-col gap-[3px]">
                 <span className="text-[15px] leading-[1.2] font-medium">{e.name}</span>
                 <span className="text-[12.5px] text-muted">{muscle}</span>
@@ -127,7 +129,16 @@ export function ExerciseList({ exercises, selected }: Props) {
               </div>
               {e.run ? (
                 <>
-                  <svg width="64" height="24" viewBox="0 0 72 24" preserveAspectRatio="none" aria-hidden="true">
+                  <svg
+                    width="64"
+                    height="24"
+                    viewBox="0 0 72 24"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    data-tip={t('tip.e1rm')}
+                    data-tip-value={`${f.number(e.run.from)} → ${f.kg(e.run.best)}`}
+                    data-tip-note={`${t('chart.since', { month: f.month(e.run.since) })} · ${t('exercises.records', { count: e.run.records })}`}
+                  >
                     <polyline points={sparkline(e)} fill="none" stroke={stale ? '#6F6A61' : '#C8F031'} strokeWidth="1.6" />
                   </svg>
                   <span className={cn('text-right font-mono text-[14px]', stale ? 'text-muted' : 'text-volt')}>
@@ -135,7 +146,7 @@ export function ExerciseList({ exercises, selected }: Props) {
                   </span>
                 </>
               ) : (
-                <span className="col-span-2 text-right font-mono text-[14px] text-subtle">–</span>
+                <span className="col-span-2 text-right font-mono text-[14px] text-quiet">–</span>
               )}
             </Link>
           );

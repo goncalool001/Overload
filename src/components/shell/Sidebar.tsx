@@ -37,7 +37,7 @@ export function Sidebar() {
           <IconData size={20} />
           {t('nav.data')}
         </NavLink>
-        <span className={`px-3 font-mono text-[11.5px] ${sync?.error ? 'text-down' : 'text-subtle'}`}>{status}</span>
+        <span className={`px-3 font-mono text-[11.5px] ${sync?.error ? 'text-down' : 'text-quiet'}`}>{status}</span>
       </div>
     </aside>
   );

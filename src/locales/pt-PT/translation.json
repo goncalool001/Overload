@@ -132,7 +132,8 @@
     "silhouette": "Silhueta do exercício enquanto a animação não está licenciada",
     "pause": "Pausar animação",
     "play": "Retomar animação",
-    "notFound": "Exercício não encontrado"
+    "notFound": "Exercício não encontrado",
+    "imageCredit": "Imagem: Hevy"
   },
   "equipment": {
     "cable": "Cabo",
@@ -249,7 +250,6 @@
     "licence": "Gym visual",
     "pending": "licença pendente",
     "licensed": "licenciado",
-    "mapped": "Mapeados",
     "export": "Exportar",
     "language": "Idioma",
     "clear_one": "Remover {{count}} treino importado",
@@ -259,11 +259,30 @@
     "syncedAt": "sync {{when}}",
     "never": "ainda sem sync",
     "sync": "Sincronizar",
-    "syncing": "A sincronizar…"
+    "syncing": "A sincronizar…",
+    "images": "Imagens do Hevy"
   },
   "login": {
     "google": "Entrar com Google",
     "failed": "Não foi possível entrar. Tenta outra vez.",
     "signOut": "Terminar sessão"
+  },
+  "tip": {
+    "record": "recorde",
+    "start": "início",
+    "reps": "reps",
+    "setsWeek": "{{n}} séries/sem",
+    "ofMax": "{{n}}% do máximo",
+    "onTarget": "no alvo ({{min}}–{{max}})",
+    "below": "abaixo do alvo ({{min}}–{{max}})",
+    "above": "acima do alvo ({{min}}–{{max}})",
+    "weekOf": "semana de {{week}}",
+    "stall": "{{n}} semanas sem recorde",
+    "upper": "Tronco",
+    "legs": "Pernas",
+    "share": "{{n}}% das séries",
+    "e1rm": "1RM estimado",
+    "progress": "{{n}}% do alvo",
+    "expected": "hoje devias estar em {{n}}%"
   }
 }

@@ -132,7 +132,8 @@
     "silhouette": "Exercise silhouette while the animation is not licensed",
     "pause": "Pause animation",
     "play": "Resume animation",
-    "notFound": "Exercise not found"
+    "notFound": "Exercise not found",
+    "imageCredit": "Image: Hevy"
   },
   "equipment": {
     "cable": "Cable",
@@ -249,7 +250,6 @@
     "licence": "Gym visual",
     "pending": "licence pending",
     "licensed": "licensed",
-    "mapped": "Mapped",
     "export": "Export",
     "language": "Language",
     "clear_one": "Remove {{count}} imported workout",
@@ -259,11 +259,30 @@
     "syncedAt": "sync {{when}}",
     "never": "not synced yet",
     "sync": "Sync",
-    "syncing": "Syncing…"
+    "syncing": "Syncing…",
+    "images": "Images from Hevy"
   },
   "login": {
     "google": "Sign in with Google",
     "failed": "Could not sign in. Try again.",
     "signOut": "Sign out"
+  },
+  "tip": {
+    "record": "record",
+    "start": "start",
+    "reps": "reps",
+    "setsWeek": "{{n}} sets/wk",
+    "ofMax": "{{n}}% of the max",
+    "onTarget": "on target ({{min}}–{{max}})",
+    "below": "below target ({{min}}–{{max}})",
+    "above": "above target ({{min}}–{{max}})",
+    "weekOf": "week of {{week}}",
+    "stall": "{{n}} weeks without a record",
+    "upper": "Upper body",
+    "legs": "Legs",
+    "share": "{{n}}% of sets",
+    "e1rm": "Estimated 1RM",
+    "progress": "{{n}}% of target",
+    "expected": "today you should be at {{n}}%"
   }
 }

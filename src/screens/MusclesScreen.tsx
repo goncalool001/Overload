@@ -57,10 +57,23 @@ export function MusclesScreen() {
   const split = (
     <Section title={t('muscles.split')} note={t('muscles.sets', { n: f.number(m.total, 0) })}>
       <div className="flex h-9 overflow-hidden rounded font-mono text-[13px] font-medium text-bg">
-        <div className="flex min-w-10 items-center bg-chalk px-2.5" style={{ width: `${upperShare}%` }}>
+        <div
+          className="flex min-w-10 items-center bg-chalk px-2.5"
+          style={{ width: `${upperShare}%` }}
+          data-tip={t('tip.upper')}
+          data-tip-value={t('muscles.sets', { n: m.upper })}
+          data-tip-note={t('tip.share', { n: upperShare })}
+        >
           {m.upper}
         </div>
-        <div className="flex min-w-10 flex-1 items-center justify-center bg-lower">{m.legs}</div>
+        <div
+          className="flex min-w-10 flex-1 items-center justify-center bg-lower"
+          data-tip={t('tip.legs')}
+          data-tip-value={t('muscles.sets', { n: m.legs })}
+          data-tip-note={t('tip.share', { n: 100 - upperShare })}
+        >
+          {m.legs}
+        </div>
       </div>
     </Section>
   );
@@ -89,7 +102,14 @@ export function MusclesScreen() {
         const value = m.setsPerWeek[g];
         const onTarget = value >= TARGET_SETS.min && value <= TARGET_SETS.max;
         return (
-          <div key={g} className="grid grid-cols-[92px_minmax(0,1fr)_40px] items-center gap-2.5">
+          <div
+            key={g}
+            className="grid grid-cols-[92px_minmax(0,1fr)_40px] items-center gap-2.5"
+            data-tip={t(`muscles.group.${g}`)}
+            data-tip-value={t('tip.setsWeek', { n: f.number(value) })}
+            data-tip-note={t(`tip.${value < TARGET_SETS.min ? 'below' : value > TARGET_SETS.max ? 'above' : 'onTarget'}`, TARGET_SETS)}
+            data-tip-tone={onTarget ? 'up' : undefined}
+          >
             <span className="text-[14px]">{t(`muscles.group.${g}`)}</span>
             <div className="relative h-4.5 rounded-xs bg-surface">
               <div
@@ -120,7 +140,9 @@ export function MusclesScreen() {
               return (
                 <div
                   key={w.weekStart}
-                  title={t('muscles.weekOf', { name: t(`muscles.group.${g}`), week, n: f.number(value) })}
+                  data-tip={t(`muscles.group.${g}`)}
+                  data-tip-value={t('muscles.sets', { n: f.number(value) })}
+                  data-tip-note={t('tip.weekOf', { week })}
                   className="h-5 rounded-xs"
                   style={{ background: value === 0 ? '#171716' : `rgba(200, 240, 49, ${(0.15 + 0.85 * Math.min(value / FULL, 1)).toFixed(2)})` }}
                 />

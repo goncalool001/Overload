@@ -31,6 +31,8 @@ export interface HevyTemplate {
   secondary_muscle_groups: string[];
   equipment: string | null;
   is_custom: boolean;
+  /** Hevy's still image of the exercise (a JPG on Hevy's own storage); absent on custom exercises. */
+  thumbnail_url?: string | null;
 }
 
 export interface HevyTemplatesPage {

@@ -74,7 +74,7 @@ function Progress({ exercise }: { exercise: DerivedExercise }) {
             disabled={m === 'e1rm' && !exercise.run}
             onClick={() => setMetric(m)}
             className={cn(
-              'h-10 cursor-pointer text-[13.5px] disabled:cursor-default disabled:text-subtle',
+              'h-10 cursor-pointer text-[13.5px] disabled:cursor-default disabled:text-quiet',
               i > 0 && 'border-l border-border',
               shown === m && 'bg-chalk font-semibold text-bg',
             )}
@@ -83,7 +83,7 @@ function Progress({ exercise }: { exercise: DerivedExercise }) {
           </button>
         ))}
       </div>
-      <ProgressChart series={series} digits={shown === 'e1rm' || shown === 'weight' ? 1 : 0} />
+      <ProgressChart series={series} digits={shown === 'e1rm' || shown === 'weight' ? 1 : 0} unit={shown === 'reps' ? t('tip.reps') : 'kg'} />
     </>
   );
 }
@@ -182,12 +182,12 @@ function Sessions({ exercise }: { exercise: DerivedExercise }) {
 }
 
 /** Everything about one exercise: how it evolved and what to try next. */
-export function ExerciseDetail({ exercise, wide }: { exercise: DerivedExercise; wide: boolean }) {
+export function ExerciseDetail({ exercise, wide, image }: { exercise: DerivedExercise; wide: boolean; image?: string }) {
   if (!wide) {
     return (
       <>
         <Header exercise={exercise} wide={false} />
-        <ExerciseFigure />
+        <ExerciseFigure src={image} name={exercise.name} />
         <Progress exercise={exercise} />
         <NextLoad exercise={exercise} />
         <RepRecords exercise={exercise} />
@@ -206,7 +206,7 @@ export function ExerciseDetail({ exercise, wide }: { exercise: DerivedExercise; 
           </Card>
         </div>
         <div className="flex min-w-0 flex-col gap-4">
-          <ExerciseFigure />
+          <ExerciseFigure src={image} name={exercise.name} />
           <NextLoad exercise={exercise} />
           {exercise.repRecords.length > 0 && (
             <Card className="flex flex-col gap-4 p-5">

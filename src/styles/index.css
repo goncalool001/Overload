@@ -8,6 +8,8 @@
   --color-chalk: #ece8df;
   --color-muted: #a39e93;
   --color-subtle: #6f6a61;
+  /* Quiet text: the subtle grey lifted to 4.5:1 on the background and the surface. */
+  --color-quiet: #86817a;
   --color-volt: #c8f031;
   --color-down: #e5484d;
 
@@ -39,9 +41,41 @@ a {
   text-decoration: none;
 }
 
-/* react-body-highlighter: hairline between muscles, and no pointer on a model that is not clickable. */
-.anatomy polygon {
-  stroke: var(--color-bg);
-  stroke-width: 0.5;
-  cursor: default !important;
+
+/* The app's one tooltip (components/ui/Tooltips): anchored above or below, eased in. */
+.tooltip-above {
+  transform: translate(-50%, -100%);
+  animation: tooltip-in-above 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tooltip-below {
+  transform: translate(-50%, 0);
+  animation: tooltip-in-below 140ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes tooltip-in-above {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 4px));
+  }
+}
+@keyframes tooltip-in-below {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tooltip {
+    animation: none;
+  }
+}
+
+/* Anything with a tooltip answers the pointer. */
+[data-tip] {
+  cursor: default;
+}
+svg [data-tip]:hover,
+svg [data-tip]:focus-visible {
+  stroke: var(--color-chalk);
+  stroke-width: 1.5px;
+  vector-effect: non-scaling-stroke;
 }

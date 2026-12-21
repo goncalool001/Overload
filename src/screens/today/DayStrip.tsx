@@ -18,11 +18,13 @@ export function DayStrip({ strip }: { strip: DerivedToday['strip'] }) {
         {strip.map(({ date, kind }) => (
           <div
             key={date}
-            title={`${f.day(date)} · ${kind ? t(`kind.${kind}`) : t('today.rest')}`}
+            data-tip={f.weekday(date)}
+            data-tip-value={kind ? t(`kind.${kind}`) : t('today.rest')}
+            data-tip-color={kind ? KIND_COLOR[kind] : undefined}
             className="flex aspect-square items-end rounded-[3px] border p-[3px]"
             style={kind ? { background: KIND_COLOR[kind], borderColor: KIND_COLOR[kind] } : { borderColor: 'var(--color-border)' }}
           >
-            <span className="font-mono text-[9.5px] leading-none" style={{ color: kind ? '#0E0E0D' : '#6F6A61' }}>
+            <span className={`font-mono text-[9.5px] leading-none ${kind ? 'text-bg' : 'text-quiet'}`}>
               {Number(date.slice(8))}
             </span>
           </div>

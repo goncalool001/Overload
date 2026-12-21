@@ -34,7 +34,7 @@ export function DataScreen() {
   const { t } = useTranslation();
   const f = useFormatters();
   const wide = useWide();
-  const { training, workouts, today, isDemo, sync, isFetching } = useTraining();
+  const { training, workouts, images, today, isDemo, sync, isSyncing } = useTraining();
   const queryClient = useQueryClient();
   const user = useAuthUser();
   const groups = useUiStore((s) => s.groups);
@@ -93,11 +93,11 @@ export function DataScreen() {
           </span>
           <button
             type="button"
-            disabled={isFetching}
-            onClick={() => void queryClient.invalidateQueries({ queryKey: ['training'] })}
+            disabled={isSyncing}
+            onClick={() => void queryClient.invalidateQueries({ queryKey: ['sync'] })}
             className="h-11 flex-none cursor-pointer rounded border border-chalk px-4 text-[14.5px] font-semibold disabled:cursor-default disabled:border-border disabled:text-muted"
           >
-            {isFetching ? t('data.syncing') : t('data.sync')}
+            {isSyncing ? t('data.syncing') : t('data.sync')}
           </button>
         </div>
       )}
@@ -114,7 +114,7 @@ export function DataScreen() {
             type="button"
             disabled={!totals.workouts}
             onClick={() => void exportAs(format)}
-            className="h-11 cursor-pointer rounded border border-border bg-surface font-mono text-[13px] hover:border-muted disabled:cursor-default disabled:text-subtle"
+            className="h-11 cursor-pointer rounded border border-border bg-surface font-mono text-[13px] hover:border-muted disabled:cursor-default disabled:text-quiet"
           >
             .{format}
           </button>
@@ -163,9 +163,10 @@ export function DataScreen() {
         <span className="font-mono text-[12px] text-muted">{MEDIA_LICENSED ? t('data.licensed') : t('data.pending')}</span>
       </div>
       <div className={row}>
-        <span className="text-[14.5px]">{t('data.mapped')}</span>
-        {/* shortcut: nothing is mapped until the catalogue (exercises-dataset, MIT) is imported; that lands with the licence. */}
-        <span className="font-mono text-[12px] text-muted">0 / {totals.exercises}</span>
+        <span className="text-[14.5px]">{t('data.images')}</span>
+        <span className="font-mono text-[12px] text-muted">
+          {training?.exercises.filter((e) => images[e.name]).length ?? 0} / {totals.exercises}
+        </span>
       </div>
     </section>
   );
