@@ -47,10 +47,12 @@ function Progress({ exercise }: { exercise: DerivedExercise }) {
   const { t } = useTranslation();
   const f = useFormatters();
   const headline = useRunHeadline();
-  const [metric, setMetric] = useState<Metric>('e1rm');
-  // Bodyweight exercises have no 1RM: their chart starts on reps over the whole timeline.
+  // Top weight first: it is the number the owner follows most.
+  const [metric, setMetric] = useState<Metric>('weight');
+  // Bodyweight exercises have no 1RM and no load: their chart falls back to reps over the whole timeline.
   const sessions = exercise.run?.sessions ?? exercise.timeline;
-  const shown = exercise.run ? metric : metric === 'e1rm' ? 'reps' : metric;
+  const wanted = exercise.run || metric !== 'e1rm' ? metric : 'reps';
+  const shown = metricSeries(sessions, wanted).length ? wanted : 'reps';
   const series = metricSeries(sessions, shown);
   return (
     <>

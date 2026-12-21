@@ -4,6 +4,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { MEDIA_LICENSED } from '@/components/media/ExerciseMedia';
+import { LanguageToggle } from '@/components/shell/LanguageToggle';
 import { Card, Panel, SectionTitle } from '@/components/ui/Card';
 import { ROUTES } from '@/constants/routes';
 import { auth } from '@/firebase';
@@ -14,11 +15,9 @@ import { useWide } from '@/hooks/useWide';
 import { ImportCsv } from '@/screens/data/ImportCsv';
 import { suggestVariants } from '@/services/calc/variants';
 import { exportRows, toCsv } from '@/services/importExport/exportRows';
-import { useUiStore, type Language } from '@/store/uiStore';
+import { useUiStore } from '@/store/uiStore';
 import { cn } from '@/utils/cn';
 import { dayOf } from '@/utils/date';
-
-const LANGUAGES: Language[] = ['pt-PT', 'en-GB'];
 
 function download(name: string, blob: Blob) {
   const url = URL.createObjectURL(blob);
@@ -39,8 +38,6 @@ export function DataScreen() {
   const user = useAuthUser();
   const groups = useUiStore((s) => s.groups);
   const toggleGroup = useUiStore((s) => s.toggleGroup);
-  const language = useUiStore((s) => s.language);
-  const setLanguage = useUiStore((s) => s.setLanguage);
 
   const suggestions = useMemo(() => {
     const sets = new Map<string, number>();
@@ -174,19 +171,7 @@ export function DataScreen() {
   const languages = (
     <section className="flex items-center justify-between gap-3">
       <SectionTitle>{t('data.language')}</SectionTitle>
-      <div className="grid grid-cols-2 overflow-hidden rounded border border-border">
-        {LANGUAGES.map((code, i) => (
-          <button
-            key={code}
-            type="button"
-            aria-pressed={language === code}
-            onClick={() => setLanguage(code)}
-            className={cn('h-10 cursor-pointer px-3.5 font-mono text-[13px]', i > 0 && 'border-l border-border', language === code && 'bg-chalk font-medium text-bg')}
-          >
-            {code.slice(0, 2).toUpperCase()}
-          </button>
-        ))}
-      </div>
+      <LanguageToggle />
     </section>
   );
 
