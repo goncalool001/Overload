@@ -138,7 +138,8 @@
     "notFound": "Exercício não encontrado",
     "load": "Lastro",
     "relative": "{{n}} × peso corporal",
-    "newInLast": "Recorde na última sessão"
+    "newInLast": "Recorde na última sessão",
+    "relativeLabel": "× peso corp."
   },
   "equipment": {
     "cable": "Cabo",

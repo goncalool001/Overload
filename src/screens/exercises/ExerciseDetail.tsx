@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { ProgressChart } from '@/components/charts/ProgressChart';
 import { metricSeries, type Metric } from '@/components/charts/progressGeometry';
-import { ExerciseFigure } from '@/components/media/ExerciseMedia';
+import { ExerciseFigure, ExerciseThumb } from '@/components/media/ExerciseMedia';
 import { Card, SectionTitle } from '@/components/ui/Card';
 import { KIND_COLOR } from '@/constants/kinds';
 import { ROUTES } from '@/constants/routes';
@@ -18,7 +18,7 @@ import { equipmentOf } from '@/utils/exercise';
 const METRICS: Metric[] = ['e1rm', 'weight', 'volume', 'reps'];
 const PREVIEW = 8;
 
-function Header({ exercise, wide }: { exercise: DerivedExercise; wide: boolean }) {
+function Header({ exercise, wide, image }: { exercise: DerivedExercise; wide: boolean; image?: string }) {
   const { t } = useTranslation();
   const equipment = equipmentOf(exercise.name);
   const chip = 'rounded-[3px] border border-border px-2 py-[3px] text-[12.5px]';
@@ -32,19 +32,24 @@ function Header({ exercise, wide }: { exercise: DerivedExercise; wide: boolean }
           {t('exercises.back')}
         </Link>
       )}
-      <h1 className="font-display text-[40px] leading-[0.95] font-bold">{exercise.name}</h1>
-      <div className="flex flex-wrap gap-2">
-        {exercise.muscles && <span className={chip}>{t(`muscle.${exercise.muscles.primary}`)}</span>}
-        <span className="rounded-[3px] px-2 py-[3px] text-[12.5px] font-semibold text-bg" style={{ background: KIND_COLOR[exercise.kind] }}>
-          {t(`kind.${exercise.kind}`)}
-        </span>
-        {equipment && <span className={chip}>{t(`equipment.${equipment}`)}</span>}
+      <div className="flex items-center gap-4">
+        {wide && <ExerciseThumb src={image} className="size-18" />}
+        <div className="flex min-w-0 flex-col gap-2.5">
+          <h1 className="font-display text-[40px] leading-[0.95] font-bold">{exercise.name}</h1>
+          <div className="flex flex-wrap gap-2">
+            {exercise.muscles && <span className={chip}>{t(`muscle.${exercise.muscles.primary}`)}</span>}
+            <span className="rounded-[3px] px-2 py-[3px] text-[12.5px] font-semibold text-bg" style={{ background: KIND_COLOR[exercise.kind] }}>
+              {t(`kind.${exercise.kind}`)}
+            </span>
+            {equipment && <span className={chip}>{t(`equipment.${equipment}`)}</span>}
+          </div>
+        </div>
       </div>
     </header>
   );
 }
 
-function Progress({ exercise }: { exercise: DerivedExercise }) {
+function Progress({ exercise, headlined = true }: { exercise: DerivedExercise; headlined?: boolean }) {
   const { t } = useTranslation();
   const bodyWeight = useTraining().training?.bodyWeight ?? null;
   const f = useFormatters();
@@ -58,7 +63,7 @@ function Progress({ exercise }: { exercise: DerivedExercise }) {
   const series = metricSeries(sessions, shown);
   return (
     <>
-      {exercise.run && (
+      {headlined && exercise.run && (
         <section className="flex flex-col gap-1.5">
           <h2 className="font-display text-[32px] leading-none font-bold">
             {exercise.addedLoadOnly ? t('exercises.load') : '1RM'}{' '}
@@ -92,6 +97,64 @@ function Progress({ exercise }: { exercise: DerivedExercise }) {
       </div>
       <ProgressChart series={series} digits={shown === 'e1rm' || shown === 'weight' ? 1 : 0} unit={shown === 'reps' ? t('tip.reps') : 'kg'} />
     </>
+  );
+}
+
+/** The web's strip of numbers: where the exercise stands, and the next load to try. */
+function Stats({ exercise }: { exercise: DerivedExercise }) {
+  const { t } = useTranslation();
+  const f = useFormatters();
+  const headline = useRunHeadline();
+  const bodyWeight = useTraining().training?.bodyWeight ?? null;
+  const { run, next } = exercise;
+  const plain = (n: number) => f.number(n, Number.isInteger(n) ? 0 : 1);
+  const topWeight = Math.max(0, ...metricSeries(run?.sessions ?? exercise.timeline, 'weight').map((p) => p.value));
+  // One row: the boxes share the width, the next load gets a little more for its sets.
+  const box = 'flex min-w-0 flex-1 flex-col gap-1 rounded border border-border bg-surface p-3.5';
+  const label = 'truncate text-[13px] text-muted';
+  const value = 'font-display text-[28px] leading-none font-bold whitespace-nowrap';
+  const note = 'font-mono text-[11.5px] text-muted';
+  return (
+    <section className="flex gap-2.5">
+      {run && (
+        <div className={box}>
+          <span className={label}>{exercise.addedLoadOnly ? t('exercises.load') : t('chart.e1rm')}</span>
+          <span className={value}>{f.kg(run.best)}</span>
+          <span className="font-mono text-[11.5px] text-volt">
+            {exercise.addedLoadOnly ? `${f.signed(run.best - run.from)} kg` : headline(run).change} {headline(run).since}
+          </span>
+        </div>
+      )}
+      {topWeight > 0 && (
+        <div className={box}>
+          <span className={label}>{t('chart.weight')}</span>
+          <span className={value}>{plain(topWeight)} kg</span>
+        </div>
+      )}
+      {run && (
+        <div className={box}>
+          <span className={label}>{t('today.records')}</span>
+          <span className={cn(value, run.records > 0 && 'text-volt')}>{run.records}</span>
+          <span className={note}>{headline(run).since}</span>
+        </div>
+      )}
+      {run && bodyWeight && !exercise.addedLoadOnly && (
+        <div className={box}>
+          <span className={label}>{t('exercises.relativeLabel')}</span>
+          <span className={value}>{f.number(run.best / bodyWeight, 2)}×</span>
+          <span className={note}>{f.kg(bodyWeight)}</span>
+        </div>
+      )}
+      {next && (
+        <div className="flex min-w-0 flex-[1.5] flex-col gap-1 rounded border border-volt p-3.5">
+          <span className="text-[13px] text-volt">{t('exercises.next')}</span>
+          <span className={value}>
+            {plain(next.weight_kg)} × {next.reps.join(' · ')}
+          </span>
+          <span className={note}>kg × reps</span>
+        </div>
+      )}
+    </section>
   );
 }
 
@@ -207,25 +270,21 @@ export function ExerciseDetail({ exercise, wide, image }: { exercise: DerivedExe
       </>
     );
   }
+  // The web leads with the chart: a compact header, a strip of numbers, the chart full width, then the detail.
   return (
     <>
-      <Header exercise={exercise} wide />
-      <div className="grid grid-cols-[minmax(0,5fr)_minmax(0,3fr)] items-start gap-5">
-        <div className="flex min-w-0 flex-col gap-4">
-          <Progress exercise={exercise} />
-          <Card className="flex flex-col gap-4 p-5">
-            <Sessions exercise={exercise} />
+      <Header exercise={exercise} wide image={image} />
+      <Stats exercise={exercise} />
+      <Progress exercise={exercise} headlined={false} />
+      <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-5">
+        <Card className="flex min-w-0 flex-col gap-4 p-5">
+          <Sessions exercise={exercise} />
+        </Card>
+        {exercise.repRecords.length > 0 && (
+          <Card className="flex min-w-0 flex-col gap-4 p-5">
+            <RepRecords exercise={exercise} />
           </Card>
-        </div>
-        <div className="flex min-w-0 flex-col gap-4">
-          <ExerciseFigure src={image} name={exercise.name} />
-          <NextLoad exercise={exercise} />
-          {exercise.repRecords.length > 0 && (
-            <Card className="flex flex-col gap-4 p-5">
-              <RepRecords exercise={exercise} />
-            </Card>
-          )}
-        </div>
+        )}
       </div>
     </>
   );

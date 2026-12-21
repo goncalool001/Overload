@@ -138,7 +138,8 @@
     "notFound": "Exercise not found",
     "load": "Added load",
     "relative": "{{n}} × body weight",
-    "newInLast": "Record in the latest session"
+    "newInLast": "Record in the latest session",
+    "relativeLabel": "× body wt"
   },
   "equipment": {
     "cable": "Cable",
