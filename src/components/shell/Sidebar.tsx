@@ -16,7 +16,8 @@ const link = ({ isActive }: { isActive: boolean }) =>
 export function Sidebar() {
   const { t } = useTranslation();
   const f = useFormatters();
-  const { today, isDemo } = useTraining();
+  const { today, isDemo, sync } = useTraining();
+  const status = isDemo ? t('status.demo', { date: f.day(today) }) : sync?.at ? t('status.hevy', { time: f.time(sync.at) }) : t('status.hevyNever');
   return (
     <aside className="sticky top-0 flex h-screen max-w-60 flex-[1_1_220px] flex-col gap-7 border-r border-border bg-bg px-4 py-7">
       <div className="flex items-center gap-2.5 px-2">
@@ -36,7 +37,7 @@ export function Sidebar() {
           <IconData size={20} />
           {t('nav.data')}
         </NavLink>
-        {isDemo && <span className="px-3 font-mono text-[11.5px] text-subtle">{t('status.demo', { date: f.day(today) })}</span>}
+        <span className={`px-3 font-mono text-[11.5px] ${sync?.error ? 'text-down' : 'text-subtle'}`}>{status}</span>
       </div>
     </aside>
   );

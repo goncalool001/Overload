@@ -18,6 +18,8 @@ export function useFormatters() {
       weekday: (day: string) => formatWeekday(day, locale),
       month: (day: string) => formatMonth(day, locale),
       monthShort: (day: string) => formatMonthShort(day, locale),
+      /** ISO timestamp → local "07:52" */
+      time: (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
     }),
     [locale],
   );

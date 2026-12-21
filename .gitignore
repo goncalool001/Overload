@@ -8,6 +8,7 @@ coverage/
 # Env / secrets
 .env*
 !.env.example
+!.env.live
 .vercel/
 
 # Dados pessoais: o export do Hevy nunca entra no repo

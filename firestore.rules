@@ -1,0 +1,20 @@
+rules_version = '2';
+
+// Each signed-in person reads and writes only their own data. Workouts arrive
+// from Hevy through the owner-only proxy, so nobody else ever has any.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+    match /workouts/{uid}/items/{workoutId} {
+      allow read, write: if isOwner(uid);
+    }
+    match /goals/{uid}/items/{goalId} {
+      allow read, write: if isOwner(uid);
+    }
+    match /users/{uid}/settings/{name} {
+      allow read, write: if isOwner(uid);
+    }
+  }
+}

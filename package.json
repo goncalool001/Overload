@@ -12,10 +12,13 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "dev:live": "vite --mode live"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.8",
+    "firebase": "^13.5.1",
+    "firebase-admin": "^14.7.0",
     "i18next": "^27.2.15",
     "react": "^19.3.1",
     "react-body-highlighter": "^2.0.5",
@@ -30,6 +33,7 @@
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@vercel/node": "^42.0.0",
     "@vitejs/plugin-react": "^6.3.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",

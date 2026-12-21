@@ -23,7 +23,9 @@
   "status": {
     "demo": "Demo · até {{date}}",
     "loading": "A carregar…",
-    "error": "Não foi possível ler os dados"
+    "error": "Não foi possível ler os dados",
+    "hevy": "Hevy · sync {{time}}",
+    "hevyNever": "Hevy · sem sync"
   },
   "empty": {
     "title": "Sem treinos",
@@ -251,6 +253,17 @@
     "export": "Exportar",
     "language": "Idioma",
     "clear_one": "Remover {{count}} treino importado",
-    "clear_other": "Remover {{count}} treinos importados"
+    "clear_other": "Remover {{count}} treinos importados",
+    "connected": "Ligado",
+    "offline": "Sem ligação",
+    "syncedAt": "sync {{when}}",
+    "never": "ainda sem sync",
+    "sync": "Sincronizar",
+    "syncing": "A sincronizar…"
+  },
+  "login": {
+    "google": "Entrar com Google",
+    "failed": "Não foi possível entrar. Tenta outra vez.",
+    "signOut": "Terminar sessão"
   }
 }

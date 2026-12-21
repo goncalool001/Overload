@@ -23,7 +23,9 @@
   "status": {
     "demo": "Demo · to {{date}}",
     "loading": "Loading…",
-    "error": "Could not read the data"
+    "error": "Could not read the data",
+    "hevy": "Hevy · sync {{time}}",
+    "hevyNever": "Hevy · no sync"
   },
   "empty": {
     "title": "No workouts",
@@ -251,6 +253,17 @@
     "export": "Export",
     "language": "Language",
     "clear_one": "Remove {{count}} imported workout",
-    "clear_other": "Remove {{count}} imported workouts"
+    "clear_other": "Remove {{count}} imported workouts",
+    "connected": "Connected",
+    "offline": "Offline",
+    "syncedAt": "sync {{when}}",
+    "never": "not synced yet",
+    "sync": "Sync",
+    "syncing": "Syncing…"
+  },
+  "login": {
+    "google": "Sign in with Google",
+    "failed": "Could not sign in. Try again.",
+    "signOut": "Sign out"
   }
 }
