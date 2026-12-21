@@ -132,7 +132,8 @@
     "silhouette": "Silhueta do exercício enquanto a animação não está licenciada",
     "pause": "Pausar animação",
     "play": "Retomar animação",
-    "notFound": "Exercício não encontrado"
+    "notFound": "Exercício não encontrado",
+    "imageCredit": "Imagem: Hevy"
   },
   "equipment": {
     "cable": "Cabo",
@@ -249,7 +250,6 @@
     "licence": "Gym visual",
     "pending": "licença pendente",
     "licensed": "licenciado",
-    "mapped": "Mapeados",
     "export": "Exportar",
     "language": "Idioma",
     "clear_one": "Remover {{count}} treino importado",
@@ -259,7 +259,8 @@
     "syncedAt": "sync {{when}}",
     "never": "ainda sem sync",
     "sync": "Sincronizar",
-    "syncing": "A sincronizar…"
+    "syncing": "A sincronizar…",
+    "images": "Imagens do Hevy"
   },
   "login": {
     "google": "Entrar com Google",

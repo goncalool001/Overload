@@ -14,6 +14,8 @@ export interface UseTraining {
   training: DerivedTraining | null;
   /** The raw workouts behind it, oldest first. */
   workouts: RawWorkout[];
+  /** Exercise title → still image; empty in demo mode. */
+  images: Record<string, string>;
   /** Day the figures are as of. */
   today: string;
   isDemo: boolean;
@@ -26,6 +28,7 @@ export interface UseTraining {
 }
 
 const EMPTY: RawWorkout[] = [];
+const NO_IMAGES: Record<string, string> = {};
 /** Re-sync when the app comes back to the foreground after this long. */
 const SYNC_EVERY_MS = 5 * 60_000;
 
@@ -72,6 +75,7 @@ export function useTraining(): UseTraining {
   return {
     training,
     workouts: data?.workouts ?? EMPTY,
+    images: data?.images ?? NO_IMAGES,
     today,
     isDemo: !USE_HEVY,
     sync: USE_HEVY ? { at: data?.syncedAt ?? null, error: sync.data ?? null } : null,

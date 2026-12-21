@@ -4,6 +4,8 @@ import type { RawWorkout } from '@/types/training';
 export interface TrainingData {
   workouts: RawWorkout[];
   muscles: MuscleMap;
+  /** Exercise title → still image, when the source has them (Hevy's templates). */
+  images?: Record<string, string>;
   /**
    * Day the data is frozen at, or null when it is live. The demo export does
    * not grow, so its figures are as of its last workout instead of today.

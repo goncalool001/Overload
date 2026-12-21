@@ -12,18 +12,18 @@ export function ExercisesScreen() {
   const { t } = useTranslation();
   const wide = useWide();
   const { name } = useParams();
-  const { training } = useTraining();
+  const { training, images } = useTraining();
   if (!training?.totals.workouts) return <ScreenState />;
 
   const title = <h1 className="font-display text-[44px] leading-[0.95] font-bold">{t('exercises.title')}</h1>;
   const selected = training.exercises.find((e) => e.name === name);
 
   if (!wide) {
-    if (name) return selected ? <ExerciseDetail key={selected.name} exercise={selected} wide={false} /> : <p className="text-muted">{t('exercises.notFound')}</p>;
+    if (name) return selected ? <ExerciseDetail key={selected.name} exercise={selected} wide={false} image={images[selected.name]} /> : <p className="text-muted">{t('exercises.notFound')}</p>;
     return (
       <div className="flex flex-col gap-4">
         {title}
-        <ExerciseList exercises={training.exercises} />
+        <ExerciseList exercises={training.exercises} images={images} />
       </div>
     );
   }
@@ -35,11 +35,11 @@ export function ExercisesScreen() {
       <div className="col-span-4 flex min-w-0 flex-col gap-5">
         {title}
         <Card className="flex flex-col gap-4 p-5">
-          <ExerciseList exercises={training.exercises} selected={shown.name} />
+          <ExerciseList exercises={training.exercises} selected={shown.name} images={images} />
         </Card>
       </div>
       <div className="col-span-8 flex min-w-0 flex-col gap-5">
-        <ExerciseDetail key={shown.name} exercise={shown} wide />
+        <ExerciseDetail key={shown.name} exercise={shown} wide image={images[shown.name]} />
       </div>
     </div>
   );

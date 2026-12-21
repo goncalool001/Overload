@@ -34,7 +34,7 @@ export function DataScreen() {
   const { t } = useTranslation();
   const f = useFormatters();
   const wide = useWide();
-  const { training, workouts, today, isDemo, sync, isSyncing } = useTraining();
+  const { training, workouts, images, today, isDemo, sync, isSyncing } = useTraining();
   const queryClient = useQueryClient();
   const user = useAuthUser();
   const groups = useUiStore((s) => s.groups);
@@ -163,9 +163,10 @@ export function DataScreen() {
         <span className="font-mono text-[12px] text-muted">{MEDIA_LICENSED ? t('data.licensed') : t('data.pending')}</span>
       </div>
       <div className={row}>
-        <span className="text-[14.5px]">{t('data.mapped')}</span>
-        {/* shortcut: nothing is mapped until the catalogue (exercises-dataset, MIT) is imported; that lands with the licence. */}
-        <span className="font-mono text-[12px] text-muted">0 / {totals.exercises}</span>
+        <span className="text-[14.5px]">{t('data.images')}</span>
+        <span className="font-mono text-[12px] text-muted">
+          {training?.exercises.filter((e) => images[e.name]).length ?? 0} / {totals.exercises}
+        </span>
       </div>
     </section>
   );

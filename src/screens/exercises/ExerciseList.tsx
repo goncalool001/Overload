@@ -32,9 +32,11 @@ interface Props {
   exercises: DerivedExercise[];
   /** Name of the exercise open beside the list (web layout). */
   selected?: string;
+  /** Exercise title → still image. */
+  images: Record<string, string>;
 }
 
-export function ExerciseList({ exercises, selected }: Props) {
+export function ExerciseList({ exercises, selected, images }: Props) {
   const { t } = useTranslation();
   const f = useFormatters();
   const [params, setParams] = useSearchParams();
@@ -113,7 +115,7 @@ export function ExerciseList({ exercises, selected }: Props) {
                 selected === e.name && '-mx-2 rounded bg-bg px-2',
               )}
             >
-              <ExerciseThumb />
+              <ExerciseThumb src={images[e.name]} />
               <div className="flex min-w-0 flex-col gap-[3px]">
                 <span className="text-[15px] leading-[1.2] font-medium">{e.name}</span>
                 <span className="text-[12.5px] text-muted">{muscle}</span>

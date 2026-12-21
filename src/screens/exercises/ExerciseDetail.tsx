@@ -182,12 +182,12 @@ function Sessions({ exercise }: { exercise: DerivedExercise }) {
 }
 
 /** Everything about one exercise: how it evolved and what to try next. */
-export function ExerciseDetail({ exercise, wide }: { exercise: DerivedExercise; wide: boolean }) {
+export function ExerciseDetail({ exercise, wide, image }: { exercise: DerivedExercise; wide: boolean; image?: string }) {
   if (!wide) {
     return (
       <>
         <Header exercise={exercise} wide={false} />
-        <ExerciseFigure />
+        <ExerciseFigure src={image} name={exercise.name} />
         <Progress exercise={exercise} />
         <NextLoad exercise={exercise} />
         <RepRecords exercise={exercise} />
@@ -206,7 +206,7 @@ export function ExerciseDetail({ exercise, wide }: { exercise: DerivedExercise; 
           </Card>
         </div>
         <div className="flex min-w-0 flex-col gap-4">
-          <ExerciseFigure />
+          <ExerciseFigure src={image} name={exercise.name} />
           <NextLoad exercise={exercise} />
           {exercise.repRecords.length > 0 && (
             <Card className="flex flex-col gap-4 p-5">

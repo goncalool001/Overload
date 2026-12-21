@@ -2,7 +2,7 @@ import { syncHevy, type SyncStore } from '../../../api/_sync';
 import { dedupeImport } from '@/services/importExport/hevyCsv';
 import { hevyClient } from '@/services/trainingData/hevyClient';
 import { readImported } from '@/services/trainingData/localWorkouts';
-import { loadMuscleMap } from '@/services/trainingData/templates';
+import { loadTemplates } from '@/services/trainingData/templates';
 import type { TrainingDataService } from '@/services/trainingData/TrainingDataService';
 import type { RawWorkout } from '@/types/training';
 
@@ -22,8 +22,8 @@ export const hevyProvider = (store: WorkoutStore): TrainingDataService => ({
     const [synced, state] = await Promise.all([store.all(cached), store.getState(cached)]);
     // A CSV imported earlier fills in whatever Hevy does not have, never duplicates it.
     const workouts = [...synced, ...dedupeImport(synced, readImported()).fresh].sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time));
-    const muscles = await loadMuscleMap().catch(() => ({}));
-    return { workouts, muscles, asOf: null, syncedAt: state.lastSyncAt };
+    const { muscles, images } = await loadTemplates().catch(() => ({ muscles: {}, images: {} }));
+    return { workouts, muscles, images, asOf: null, syncedAt: state.lastSyncAt };
   },
   async sync() {
     try {
