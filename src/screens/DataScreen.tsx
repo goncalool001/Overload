@@ -114,7 +114,7 @@ export function DataScreen() {
             type="button"
             disabled={!totals.workouts}
             onClick={() => void exportAs(format)}
-            className="h-11 cursor-pointer rounded border border-border bg-surface font-mono text-[13px] hover:border-muted disabled:cursor-default disabled:text-subtle"
+            className="h-11 cursor-pointer rounded border border-border bg-surface font-mono text-[13px] hover:border-muted disabled:cursor-default disabled:text-quiet"
           >
             .{format}
           </button>

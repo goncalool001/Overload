@@ -56,9 +56,17 @@ export function Radial({ normalized, setsPerWeek, max }: Props) {
           return (
             <g key={g}>
               {normalized[g] > 0 && (
-                <circle cx={dot.x} cy={dot.y} r="3" fill="#C8F031">
-                  <title>{`${t(`muscles.group.${g}`)}: ${plain(setsPerWeek[g])}`}</title>
-                </circle>
+                <circle
+                  cx={dot.x}
+                  cy={dot.y}
+                  r="3"
+                  fill="#C8F031"
+                  stroke="transparent"
+                  strokeWidth="8"
+                  data-tip={t(`muscles.group.${g}`)}
+                  data-tip-value={t('tip.setsWeek', { n: f.number(setsPerWeek[g]) })}
+                  data-tip-note={t(`tip.${setsPerWeek[g] < TARGET_SETS.min ? 'below' : setsPerWeek[g] > TARGET_SETS.max ? 'above' : 'onTarget'}`, TARGET_SETS)}
+                />
               )}
               <text
                 x={label.x}

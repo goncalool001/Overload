@@ -8,14 +8,17 @@ interface Props {
   series: ChartPoint[];
   /** Decimals for the values: 1 for kg, 0 for reps and volume. */
   digits?: number;
+  /** After each value in the tooltips. */
+  unit?: string;
 }
 
 /** One dot per session: grey, Volt on a new best, with the best-so-far step line. */
-export function ProgressChart({ series, digits = 1 }: Props) {
+export function ProgressChart({ series, digits = 1, unit = 'kg' }: Props) {
   const { t } = useTranslation();
   const f = useFormatters();
   const g = progressGeometry(series);
   if (!g) return null;
+  const plain = (n: number) => f.number(n, Number.isInteger(n) ? 0 : 1);
 
   return (
     <section className="flex flex-col gap-2 rounded border border-border bg-surface px-2.5 pt-3 pb-2">
@@ -28,7 +31,16 @@ export function ProgressChart({ series, digits = 1 }: Props) {
       >
         {g.stall && (
           <>
-            <rect x={g.stall.x} y="4" width={g.stall.width} height="146" fill="#ECE8DF" fillOpacity="0.06" />
+            <rect
+              x={g.stall.x}
+              y="4"
+              width={g.stall.width}
+              height="146"
+              fill="#ECE8DF"
+              fillOpacity="0.06"
+              data-tip={t('tip.stall', { n: g.stall.weeks })}
+              data-tip-note={`${f.day(g.stall.from)} → ${f.day(g.stall.to)}`}
+            />
             <text x={g.stall.x + g.stall.width / 2} y="144" textAnchor="middle" fontFamily={MONO} fontSize="9.5" fill="#A39E93">
               {t('chart.weeks', { n: g.stall.weeks })}
             </text>
@@ -54,11 +66,26 @@ export function ProgressChart({ series, digits = 1 }: Props) {
           ))}
         </g>
         <path d={g.path} fill="none" stroke="#C8F031" strokeWidth="1.8" />
-        {g.points.map((p) => (
-          <circle key={p.key} cx={p.x} cy={p.y} r={p.highlight ? 3.4 : 2.6} fill={p.highlight ? '#C8F031' : '#6F6A61'}>
-            <title>{`${f.day(p.date)} · ${f.number(p.value, digits)}`}</title>
-          </circle>
-        ))}
+        {g.points.map((p, i) => {
+          const set = p.set && p.set.reps ? `${p.set.weight_kg ? `${plain(p.set.weight_kg)} × ` : '× '}${p.set.reps}` : null;
+          const record = p.highlight && i > 0;
+          return (
+            <circle
+              key={p.key}
+              cx={p.x}
+              cy={p.y}
+              r={p.highlight ? 3.4 : 2.6}
+              fill={p.highlight ? '#C8F031' : '#6F6A61'}
+              // A wide transparent edge makes a small dot easy to hover.
+              stroke="transparent"
+              strokeWidth="8"
+              data-tip={f.weekday(p.date)}
+              data-tip-value={`${f.number(p.value, digits)} ${unit}`}
+              data-tip-note={[set, record ? t('tip.record') : i === 0 ? t('tip.start') : null].filter(Boolean).join(' · ') || undefined}
+              data-tip-tone={record ? 'up' : undefined}
+            />
+          );
+        })}
         <text x="316" y={Math.max(9, g.points.at(-1)!.y - 8.6)} textAnchor="end" fontFamily={MONO} fontSize="11" fontWeight="500" fill="#ECE8DF">
           {f.number(g.best, digits)}
         </text>

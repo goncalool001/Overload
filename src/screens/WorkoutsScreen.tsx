@@ -26,7 +26,7 @@ function Arrow({ label, disabled, onClick, d }: { label: string; disabled: boole
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="flex size-11 cursor-pointer items-center justify-center rounded border border-border disabled:cursor-default disabled:text-subtle"
+      className="flex size-11 cursor-pointer items-center justify-center rounded border border-border disabled:cursor-default disabled:text-quiet"
     >
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <path d={d} />
@@ -41,10 +41,10 @@ function Calendar({ month, workouts, today }: { month: string; workouts: Derived
   const first = `${month}-01`;
   const days = daysBetween(first, `${shiftMonth(month, 1)}-01`);
   const lead = daysBetween(weekStart(first), first);
-  const kindOn = new Map(workouts.map((w) => [w.date, w.kind]));
+  const workoutOn = new Map(workouts.map((w) => [w.date, w]));
   return (
     <section className="flex flex-col gap-1.5">
-      <div className="grid grid-cols-7 gap-1 text-center font-mono text-[11px] text-subtle" aria-hidden="true">
+      <div className="grid grid-cols-7 gap-1 text-center font-mono text-[11px] text-quiet" aria-hidden="true">
         {t('workouts.weekdays')
           .split(' ')
           .map((d, i) => (
@@ -57,18 +57,29 @@ function Calendar({ month, workouts, today }: { month: string; workouts: Derived
         ))}
         {Array.from({ length: days }, (_, i) => {
           const date = addDays(first, i);
-          const kind = kindOn.get(date);
+          const workout = workoutOn.get(date);
+          const kind = workout?.kind;
           return (
             <div
               key={date}
-              title={f.day(date) + (kind ? ` · ${t(`kind.${kind}`)}` : '')}
+              data-tip={f.weekday(date)}
+              data-tip-value={workout ? workout.title : date <= today ? t('today.rest') : undefined}
+              data-tip-note={
+                workout
+                  ? [t('workouts.minutes', { n: workout.minutes }), t('workouts.sets', { count: workout.sets }), workout.records ? t('workouts.records', { count: workout.records }) : null]
+                      .filter(Boolean)
+                      .join(' · ')
+                  : undefined
+              }
+              data-tip-color={kind ? KIND_COLOR[kind] : undefined}
+              data-tip-tone={workout?.records ? 'up' : undefined}
               className={cn(
                 'flex h-10.5 flex-col justify-between rounded-[3px] border p-1',
                 date === today ? 'border-chalk' : 'border-border',
                 kind && 'bg-surface',
               )}
             >
-              <span className={cn('font-mono text-[11px] leading-none', date > today ? 'text-full' : kind ? 'text-chalk' : 'text-subtle')}>{i + 1}</span>
+              <span className={cn('font-mono text-[11px] leading-none', date > today ? 'text-full' : kind ? 'text-chalk' : 'text-quiet')}>{i + 1}</span>
               <span className="h-1 rounded-xs" style={{ background: kind ? KIND_COLOR[kind] : 'transparent' }} />
             </div>
           );

@@ -127,7 +127,16 @@ export function ExerciseList({ exercises, selected }: Props) {
               </div>
               {e.run ? (
                 <>
-                  <svg width="64" height="24" viewBox="0 0 72 24" preserveAspectRatio="none" aria-hidden="true">
+                  <svg
+                    width="64"
+                    height="24"
+                    viewBox="0 0 72 24"
+                    preserveAspectRatio="none"
+                    aria-hidden="true"
+                    data-tip={t('tip.e1rm')}
+                    data-tip-value={`${f.number(e.run.from)} → ${f.kg(e.run.best)}`}
+                    data-tip-note={`${t('chart.since', { month: f.month(e.run.since) })} · ${t('exercises.records', { count: e.run.records })}`}
+                  >
                     <polyline points={sparkline(e)} fill="none" stroke={stale ? '#6F6A61' : '#C8F031'} strokeWidth="1.6" />
                   </svg>
                   <span className={cn('text-right font-mono text-[14px]', stale ? 'text-muted' : 'text-volt')}>
@@ -135,7 +144,7 @@ export function ExerciseList({ exercises, selected }: Props) {
                   </span>
                 </>
               ) : (
-                <span className="col-span-2 text-right font-mono text-[14px] text-subtle">–</span>
+                <span className="col-span-2 text-right font-mono text-[14px] text-quiet">–</span>
               )}
             </Link>
           );

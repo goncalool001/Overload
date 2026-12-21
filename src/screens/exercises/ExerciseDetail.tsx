@@ -74,7 +74,7 @@ function Progress({ exercise }: { exercise: DerivedExercise }) {
             disabled={m === 'e1rm' && !exercise.run}
             onClick={() => setMetric(m)}
             className={cn(
-              'h-10 cursor-pointer text-[13.5px] disabled:cursor-default disabled:text-subtle',
+              'h-10 cursor-pointer text-[13.5px] disabled:cursor-default disabled:text-quiet',
               i > 0 && 'border-l border-border',
               shown === m && 'bg-chalk font-semibold text-bg',
             )}
@@ -83,7 +83,7 @@ function Progress({ exercise }: { exercise: DerivedExercise }) {
           </button>
         ))}
       </div>
-      <ProgressChart series={series} digits={shown === 'e1rm' || shown === 'weight' ? 1 : 0} />
+      <ProgressChart series={series} digits={shown === 'e1rm' || shown === 'weight' ? 1 : 0} unit={shown === 'reps' ? t('tip.reps') : 'kg'} />
     </>
   );
 }

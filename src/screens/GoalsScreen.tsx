@@ -52,7 +52,12 @@ function GoalCard({ progress, onEdit }: { progress: GoalProgress; onEdit: () => 
           / {strength ? `${plain(strength.goal.target)} kg` : t('goals.weeksTarget', { weeks: consistency!.goal.weeks, perWeek: consistency!.goal.perWeek })}
         </span>
       </div>
-      <div className="relative h-2 rounded-xs bg-bg">
+      <div
+        className="relative h-2 rounded-xs bg-bg"
+        data-tip={t('tip.progress', { n: Math.round(progress.progress * 100) })}
+        data-tip-note={status === 'reached' ? undefined : t('tip.expected', { n: Math.round(progress.expected * 100) })}
+        data-tip-tone={status === 'behind' ? 'down' : 'up'}
+      >
         <div className={cn('absolute inset-y-0 left-0 rounded-xs', status === 'behind' ? 'bg-subtle' : 'bg-volt')} style={{ width: `${progress.progress * 100}%` }} />
         <div className="absolute -inset-y-1 w-0.5 bg-chalk" style={{ left: `${progress.expected * 100}%` }} />
       </div>
@@ -113,7 +118,7 @@ export function GoalsScreen() {
         ))}
       </div>
       {goals.length > 0 && (
-        <p className="font-mono text-[11.5px] text-subtle">
+        <p className="font-mono text-[11.5px] text-quiet">
           {t('goals.legend')}
           {goals.every((g) => isDemoGoal(g.goal)) && ` · ${t('goals.examples')}`}
         </p>
