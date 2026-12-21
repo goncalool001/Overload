@@ -1,0 +1,8 @@
+# Never upload personal data or secrets with `vercel deploy` from this folder.
+fixtures/
+.env
+.env.*
+!.env.example
+!.env.live
+node_modules/
+dist/
