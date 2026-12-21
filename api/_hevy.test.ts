@@ -44,3 +44,13 @@ describe('hevyPage', () => {
     expect((await hevyPage('workouts', {}, 'secret')).status).toBe(502);
   });
 });
+
+describe('hevyApiWithKey', () => {
+  it('returns Hevy pages and throws on any error', async () => {
+    const { hevyApiWithKey } = await import('./_hevy');
+    vi.stubGlobal('fetch', respond(200, { page: 1, page_count: 1, events: [] }));
+    expect(await hevyApiWithKey('secret').events('2026-12-15T08:00:00.000Z', 1)).toEqual({ page: 1, page_count: 1, events: [] });
+    vi.stubGlobal('fetch', respond(401));
+    await expect(hevyApiWithKey('wrong').workouts(1)).rejects.toThrow('Hevy rejected the API key');
+  });
+});

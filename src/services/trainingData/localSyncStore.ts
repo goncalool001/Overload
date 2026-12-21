@@ -1,4 +1,5 @@
-import { toRawWorkout, type SyncState, type SyncStore } from '@/services/sync/hevySync';
+import { EMPTY_SYNC_STATE, toRawWorkout, type SyncState } from '../../../api/_sync';
+import type { WorkoutStore } from '@/services/trainingData/hevyProvider';
 import type { RawWorkout } from '@/types/training';
 
 const STATE = 'overload-hevy-state';
@@ -14,9 +15,9 @@ function read<T>(key: string, fallback: T): T {
 
 const readWorkouts = () => read<Record<string, RawWorkout>>(WORKOUTS, {});
 
-// shortcut: synced workouts live in localStorage, slimmed to what the app models. Phase 2b stores the raw ones in Firestore (workouts/{uid}/items).
-export const localSyncStore: SyncStore & { all(): RawWorkout[] } = {
-  getState: async () => read<SyncState>(STATE, { lastEventAt: null, lastFullSyncAt: null }),
+/** Hevy without Firebase: synced workouts kept in this browser, slimmed to what the app models. */
+export const localSyncStore: WorkoutStore = {
+  getState: async () => ({ ...EMPTY_SYNC_STATE, ...read<Partial<SyncState>>(STATE, {}) }),
   setState: async (state) => localStorage.setItem(STATE, JSON.stringify(state)),
   ids: async () => Object.keys(readWorkouts()),
   async upsert(workouts) {
@@ -31,5 +32,5 @@ export const localSyncStore: SyncStore & { all(): RawWorkout[] } = {
     for (const id of ids) delete stored[id];
     localStorage.setItem(WORKOUTS, JSON.stringify(stored));
   },
-  all: () => Object.values(readWorkouts()),
+  all: async () => Object.values(readWorkouts()),
 };

@@ -1,10 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { signOut } from 'firebase/auth';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { MEDIA_LICENSED } from '@/components/media/ExerciseMedia';
 import { Card, Panel, SectionTitle } from '@/components/ui/Card';
 import { ROUTES } from '@/constants/routes';
+import { auth } from '@/firebase';
+import { useAuthUser } from '@/hooks/useAuthUser';
 import { useFormatters } from '@/hooks/useFormatters';
 import { useTraining } from '@/hooks/useTraining';
 import { useWide } from '@/hooks/useWide';
@@ -33,6 +36,7 @@ export function DataScreen() {
   const wide = useWide();
   const { training, workouts, today, isDemo, sync, isFetching } = useTraining();
   const queryClient = useQueryClient();
+  const user = useAuthUser();
   const groups = useUiStore((s) => s.groups);
   const toggleGroup = useUiStore((s) => s.toggleGroup);
   const language = useUiStore((s) => s.language);
@@ -185,6 +189,22 @@ export function DataScreen() {
     </section>
   );
 
+  const account = user && (
+    <section className="flex items-center justify-between gap-3">
+      <span className="min-w-0 truncate font-mono text-[12px] text-muted">{user.email}</span>
+      <button
+        type="button"
+        onClick={() => {
+          queryClient.clear();
+          void signOut(auth!);
+        }}
+        className="h-11 flex-none cursor-pointer rounded border border-border px-3.5 text-[14.5px] hover:border-muted"
+      >
+        {t('login.signOut')}
+      </button>
+    </section>
+  );
+
   const importing = <ImportCsv stored={workouts} />;
   const title = <h1 className="font-display text-[44px] leading-[0.95] font-bold">{t('data.title')}</h1>;
 
@@ -206,6 +226,7 @@ export function DataScreen() {
         {media}
         {exporting}
         {languages}
+        {account}
       </div>
     );
   }
@@ -222,6 +243,7 @@ export function DataScreen() {
           <Panel wide>{variants}</Panel>
           <Panel wide>{media}</Panel>
           <Panel wide>{languages}</Panel>
+          {account && <Panel wide>{account}</Panel>}
         </div>
       </div>
     </>

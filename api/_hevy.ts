@@ -1,3 +1,6 @@
+import type { HevyEventsPage, HevyWorkoutsPage } from '../src/types/hevy';
+import type { HevyApi } from './_sync.js';
+
 /**
  * The only place that talks to Hevy with the key. Vercel functions and the
  * Vite dev server both go through here, so the key never reaches a browser.
@@ -46,4 +49,17 @@ export async function hevyPage(resource: string, query: Record<string, string | 
   if (res.status === 401) return fail(502, 'Hevy rejected the API key');
   if (!res.ok) return fail(502, `Hevy answered ${res.status}`);
   return { status: 200, body: await res.json(), cache: spec.cache };
+}
+
+/** Hevy for server code (the cron): the same requests as the proxy, failing loudly. */
+export function hevyApiWithKey(key: string): HevyApi {
+  const get = async <T,>(resource: string, query: Record<string, string>): Promise<T> => {
+    const result = await hevyPage(resource, query, key);
+    if (result.status !== 200) throw new Error((result.body as { error: string }).error);
+    return result.body as T;
+  };
+  return {
+    workouts: (page) => get<HevyWorkoutsPage>('workouts', { page: String(page) }),
+    events: (since, page) => get<HevyEventsPage>('events', { since, page: String(page) }),
+  };
 }

@@ -36,6 +36,13 @@ export type ConsistencyProgress = Progress & {
 
 export type GoalProgress = StrengthProgress | ConsistencyProgress;
 
+/** What changed between two versions of the goal list: goals added or edited, and ids removed. */
+export function goalChanges(prev: Goal[], next: Goal[]): { saved: Goal[]; removed: string[] } {
+  const before = new Map(prev.map((g) => [g.id, g]));
+  const kept = new Set(next.map((g) => g.id));
+  return { saved: next.filter((g) => before.get(g.id) !== g), removed: prev.filter((g) => !kept.has(g.id)).map((g) => g.id) };
+}
+
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 /** A strength goal against the sessions of the exercise's current run (those with an estimated 1RM, oldest first). */

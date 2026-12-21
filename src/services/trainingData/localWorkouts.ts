@@ -2,7 +2,7 @@ import type { RawWorkout } from '@/types/training';
 
 const KEY = 'overload-imported';
 
-// shortcut: imported workouts live in localStorage (about 5 MB, a few years of training). Phase 2 stores them in Firestore.
+// shortcut: CSV imports stay in this browser (about 5 MB), also when signed in; move them to Firestore if the CSV is ever used beside the API.
 export function readImported(): RawWorkout[] {
   try {
     const stored: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');

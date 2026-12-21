@@ -1,7 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { deriveTraining, type DerivedTraining } from '@/services/derive/deriveTraining';
-import { trainingDataService, USE_HEVY } from '@/services/trainingData';
+import { isFirebaseConfigured } from '@/firebase';
+import { useAuthUser } from '@/hooks/useAuthUser';
+import { trainingDataFor, USE_HEVY } from '@/services/trainingData';
 import type { RawWorkout } from '@/types/training';
 import { useGoalsStore } from '@/store/goalsStore';
 import { useUiStore } from '@/store/uiStore';
@@ -27,9 +29,12 @@ const EMPTY: RawWorkout[] = [];
 
 /** The one hook screens read from: raw workouts in, the whole derived picture out. */
 export function useTraining(): UseTraining {
+  const uid = useAuthUser()?.uid ?? null;
   const { data, isLoading, isFetching, isError } = useQuery({
-    queryKey: ['training'],
-    queryFn: () => trainingDataService.load(),
+    queryKey: ['training', uid],
+    queryFn: () => trainingDataFor(uid).load(),
+    // With Firebase, nothing loads until someone is signed in.
+    enabled: !isFirebaseConfigured || uid !== null,
     staleTime: Infinity,
   });
   const today = data?.asOf ?? dayOf(new Date().toISOString());

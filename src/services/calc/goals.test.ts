@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { consistencyProgress, strengthProgress } from '@/services/calc/goals';
+import { consistencyProgress, goalChanges, strengthProgress } from '@/services/calc/goals';
 import { monthlyPace } from '@/services/calc/trend';
 import type { Goal } from '@/types/goal';
 import { addDays } from '@/utils/date';
@@ -75,5 +75,17 @@ describe('consistencyProgress', () => {
 
   it('is reached with the full streak', () => {
     expect(consistencyProgress(goal, weeks(12), '2026-12-21')).toMatchObject({ status: 'reached', now: 12, remaining: 0, progress: 1 });
+  });
+});
+
+describe('goalChanges', () => {
+  const a: Goal = { id: 'a', type: 'consistency', perWeek: 4, weeks: 12, start: '2026-09-28' };
+  const b: Goal = { id: 'b', type: 'consistency', perWeek: 3, weeks: 8, start: '2026-10-01' };
+
+  it('finds added, edited and removed goals, and leaves the rest alone', () => {
+    const edited = { ...b, weeks: 10 };
+    const c: Goal = { id: 'c', type: 'consistency', perWeek: 5, weeks: 4, start: '2026-12-01' };
+    expect(goalChanges([a, b], [edited, c])).toEqual({ saved: [edited, c], removed: ['a'] });
+    expect(goalChanges([a, b], [a, b])).toEqual({ saved: [], removed: [] });
   });
 });

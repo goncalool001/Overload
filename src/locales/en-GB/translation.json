@@ -260,5 +260,10 @@
     "never": "not synced yet",
     "sync": "Sync",
     "syncing": "Syncing…"
+  },
+  "login": {
+    "google": "Sign in with Google",
+    "failed": "Could not sign in. Try again.",
+    "signOut": "Sign out"
   }
 }

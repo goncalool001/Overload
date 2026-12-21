@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { syncHevy, toRawWorkout, type HevyApi, type SyncState, type SyncStore } from '@/services/sync/hevySync';
+import { EMPTY_SYNC_STATE, syncHevy, toRawWorkout, type HevyApi, type SyncState, type SyncStore } from './_sync';
 import type { HevyEvent, HevyWorkout } from '@/types/hevy';
 
 const workout = (id: string, updated_at: string, title = 'Pull'): HevyWorkout => ({
@@ -35,7 +35,7 @@ function fakeHevy(workouts: HevyWorkout[], events: HevyEvent[] = [], perPage = 2
   return { api, calls };
 }
 
-function memoryStore(initial: HevyWorkout[] = [], state: SyncState = { lastEventAt: null, lastFullSyncAt: null }) {
+function memoryStore(initial: HevyWorkout[] = [], state: SyncState = EMPTY_SYNC_STATE) {
   const items = new Map(initial.map((w) => [w.id, w]));
   const store: SyncStore = {
     getState: async () => state,
@@ -58,7 +58,7 @@ describe('syncHevy', () => {
     expect(await syncHevy(api, s.store, NOW)).toEqual({ mode: 'full', upserted: 5, removed: 0 });
     expect(calls).toEqual(['workouts 1', 'workouts 2', 'workouts 3']);
     expect([...s.items.keys()].sort()).toEqual(['a', 'b', 'c', 'd', 'e']);
-    expect(s.state()).toEqual({ lastEventAt: '2026-12-15T08:00:00.000Z', lastFullSyncAt: NOW });
+    expect(s.state()).toEqual({ lastEventAt: '2026-12-15T08:00:00.000Z', lastFullSyncAt: NOW, lastSyncAt: NOW });
   });
 
   it('drops stored workouts that Hevy no longer has on a full sync', async () => {
@@ -74,13 +74,13 @@ describe('syncHevy', () => {
       { type: 'deleted', id: 'a', deleted_at: '2026-12-17T08:00:00.000Z' },
     ];
     const { api, calls } = fakeHevy(history, events);
-    const s = memoryStore(history, { lastEventAt: '2026-12-15T08:00:00.000Z', lastFullSyncAt: NOW });
+    const s = memoryStore(history, { lastEventAt: '2026-12-15T08:00:00.000Z', lastFullSyncAt: NOW, lastSyncAt: NOW });
     expect(await syncHevy(api, s.store, '2026-12-18T18:00:00Z')).toEqual({ mode: 'incremental', upserted: 2, removed: 1 });
     expect(calls).toEqual(['events 2026-12-15T08:00:00.000Z 1', 'events 2026-12-15T08:00:00.000Z 2']);
     expect(s.items.get('e')!.title).toBe('Pull (edited)');
     expect(s.items.has('f')).toBe(true);
     expect(s.items.has('a')).toBe(false);
-    expect(s.state()).toEqual({ lastEventAt: '2026-12-17T08:00:00.000Z', lastFullSyncAt: NOW });
+    expect(s.state()).toEqual({ lastEventAt: '2026-12-17T08:00:00.000Z', lastFullSyncAt: NOW, lastSyncAt: '2026-12-18T18:00:00Z' });
   });
 
   it('lets the newest event win when a workout was edited and then deleted', async () => {
@@ -88,13 +88,13 @@ describe('syncHevy', () => {
       { type: 'updated', workout: workout('b', '2026-12-16T09:00:00.000Z') },
       { type: 'deleted', id: 'b', deleted_at: '2026-12-16T10:00:00.000Z' },
     ];
-    const s = memoryStore(history, { lastEventAt: '2026-12-15T08:00:00.000Z', lastFullSyncAt: NOW });
+    const s = memoryStore(history, { ...EMPTY_SYNC_STATE, lastEventAt: '2026-12-15T08:00:00.000Z', lastFullSyncAt: NOW });
     await syncHevy(fakeHevy(history, events).api, s.store, NOW);
     expect(s.items.has('b')).toBe(false);
   });
 
   it('changes nothing when there is nothing new', async () => {
-    const s = memoryStore(history, { lastEventAt: '2026-12-15T08:00:00.000Z', lastFullSyncAt: NOW });
+    const s = memoryStore(history, { ...EMPTY_SYNC_STATE, lastEventAt: '2026-12-15T08:00:00.000Z', lastFullSyncAt: NOW });
     expect(await syncHevy(fakeHevy(history).api, s.store, NOW)).toEqual({ mode: 'incremental', upserted: 0, removed: 0 });
     expect(s.state().lastEventAt).toBe('2026-12-15T08:00:00.000Z');
     expect(s.items.size).toBe(5);
@@ -102,7 +102,7 @@ describe('syncHevy', () => {
 
   it('can be forced to read everything again', async () => {
     const { api, calls } = fakeHevy(history);
-    const s = memoryStore(history, { lastEventAt: '2026-12-15T08:00:00.000Z', lastFullSyncAt: null });
+    const s = memoryStore(history, { ...EMPTY_SYNC_STATE, lastEventAt: '2026-12-15T08:00:00.000Z' });
     expect(await syncHevy(api, s.store, NOW, { full: true })).toMatchObject({ mode: 'full' });
     expect(calls[0]).toBe('workouts 1');
   });

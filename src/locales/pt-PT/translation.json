@@ -260,5 +260,10 @@
     "never": "ainda sem sync",
     "sync": "Sincronizar",
     "syncing": "A sincronizar…"
+  },
+  "login": {
+    "google": "Entrar com Google",
+    "failed": "Não foi possível entrar. Tenta outra vez.",
+    "signOut": "Terminar sessão"
   }
 }

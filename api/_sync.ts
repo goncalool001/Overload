@@ -1,7 +1,7 @@
-import type { HevyEvent, HevyEventsPage, HevyWorkout, HevyWorkoutsPage } from '../../types/hevy';
-import type { RawWorkout } from '../../types/training';
+import type { HevyEvent, HevyEventsPage, HevyWorkout, HevyWorkoutsPage } from '../src/types/hevy';
+import type { RawWorkout } from '../src/types/training';
 
-// Relative imports only: this module also runs in the Vercel cron, where the "@/" alias does not exist.
+// Lives in api/ because the cron runs it too; the browser imports it from here. Type-only imports from src/ vanish at runtime.
 
 /** Hevy, as the sync needs it. The browser reaches it through /api/hevy, the cron directly. */
 export interface HevyApi {
@@ -13,7 +13,11 @@ export interface SyncState {
   /** Hevy's own timestamp of the newest change already stored; the next sync asks for events since then. */
   lastEventAt: string | null;
   lastFullSyncAt: string | null;
+  /** When a sync last finished, from the browser or the cron. */
+  lastSyncAt: string | null;
 }
+
+export const EMPTY_SYNC_STATE: SyncState = { lastEventAt: null, lastFullSyncAt: null, lastSyncAt: null };
 
 /** Where the raw workouts live: Firestore, or the browser in local mode. */
 export interface SyncStore {
@@ -61,7 +65,7 @@ export async function syncHevy(api: HevyApi, store: SyncStore, now: string, opti
     const gone = (await store.ids()).filter((id) => !kept.has(id));
     await store.upsert(workouts);
     await store.remove(gone);
-    await store.setState({ lastEventAt: newest(workouts.map((w) => w.updated_at)) ?? state.lastEventAt, lastFullSyncAt: now });
+    await store.setState({ lastEventAt: newest(workouts.map((w) => w.updated_at)) ?? state.lastEventAt, lastFullSyncAt: now, lastSyncAt: now });
     return { mode: 'full', upserted: workouts.length, removed: gone.length };
   }
 
@@ -80,6 +84,7 @@ export async function syncHevy(api: HevyApi, store: SyncStore, now: string, opti
   await store.setState({
     lastEventAt: newest([since, ...events.map((e) => (e.type === 'updated' ? e.workout.updated_at : e.deleted_at))]),
     lastFullSyncAt: state.lastFullSyncAt,
+    lastSyncAt: now,
   });
   return { mode: 'incremental', upserted: updated.length, removed: deleted.length };
 }

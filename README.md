@@ -21,6 +21,16 @@ npm run dev:live   # lê o Hevy pelo proxy local /api/hevy em vez do CSV
 
 A primeira vez lê o histórico todo; depois só pede os eventos desde a última alteração. A chave fica no servidor: em produção são as funções em `api/hevy/`, que só respondem à conta Google de `OWNER_EMAIL`.
 
+## Firebase
+
+Com as variáveis `VITE_FIREBASE_*` preenchidas, a app pede login Google e guarda tudo no Firestore:
+
+- `workouts/{uid}/items/{id}`: os treinos brutos do Hevy.
+- `users/{uid}/settings/hevySync` e `exerciseGroups`: estado da sincronização e variantes confirmadas.
+- `goals/{uid}/items/{id}`: as metas.
+
+As regras estão em `firestore.rules` (`npx firebase-tools deploy --only firestore:rules`). O cron diário (`api/cron/hevy-sync.ts`) só corre na Vercel com `CRON_SECRET`.
+
 ## Como está organizado
 
 - `src/services/calc/`: as regras, em funções puras com testes (1RM estimado, recordes, estagnação, próxima carga, músculos, metas).
