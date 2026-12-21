@@ -47,7 +47,7 @@ export function TodayScreen() {
       </h1>
     </section>
   );
-  const strip = <DayStrip strip={training.today.strip} />;
+  const strip = <DayStrip strip={training.today.strip} workouts={training.workouts} />;
   const records = <RecordsList records={training.records.slice(0, 4)} />;
   const insight = <InsightCard insight={training.today.insight} />;
   const next = training.today.next && <NextWorkout next={training.today.next} exercises={training.exercises} />;
