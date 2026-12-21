@@ -76,11 +76,11 @@ export function TodayScreen() {
     );
   }
 
-  // The web layout also features the exercise with the most records in its current run, and the muscle picture.
-  // A weighted lift without weigh-ins is left out: its 1RM is only the added load, so "×8" would mislead.
-  const featured = training.exercises
-    .filter((e) => e.run && e.standing.status !== 'idle' && !e.addedLoadOnly)
-    .sort((a, b) => b.run!.records - a.run!.records)[0];
+  // The web layout also charts the exercise behind the latest record, and shows the muscle picture.
+  // A weighted lift without weigh-ins is skipped: its 1RM is only the added load, so "×8" would mislead.
+  const byName = new Map(training.exercises.map((e) => [e.name, e]));
+  const latest = training.records.find((r) => byName.get(r.exercise)?.run && !byName.get(r.exercise)!.addedLoadOnly);
+  const featured = latest && byName.get(latest.exercise);
   return (
     <>
       {headline}
@@ -98,8 +98,11 @@ export function TodayScreen() {
                 <Link to={exercisePath(featured.name)}>
                   <SectionTitle>{featured.name}</SectionTitle>
                 </Link>
-                <span className="font-mono text-[12px] text-volt">
-                  1RM {runHeadline(featured.run!).change} {runHeadline(featured.run!).since}
+                <span className="text-right font-mono text-[12px] text-muted">
+                  {t('chart.lastRecord', { day: f.day(latest!.date) })} ·{' '}
+                  <span className="text-volt">
+                    1RM {runHeadline(featured.run!).change} {runHeadline(featured.run!).since}
+                  </span>
                 </span>
               </div>
               <ProgressChart series={e1rmSeries(featured.run!.sessions)} />

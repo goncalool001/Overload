@@ -67,7 +67,8 @@
     "e1rm": "Est. 1RM",
     "weight": "Top weight",
     "volume": "Volume",
-    "reps": "Reps"
+    "reps": "Reps",
+    "lastRecord": "latest record: {{day}}"
   },
   "muscles": {
     "last4": "Muscles · 4 weeks",
@@ -287,6 +288,5 @@
     "e1rm": "Estimated 1RM",
     "progress": "{{n}}% of target",
     "expected": "today you should be at {{n}}%"
-  },
-  "credits": "Anatomy: react-body-highlighter (MIT) · Exercise images: Hevy"
+  }
 }
