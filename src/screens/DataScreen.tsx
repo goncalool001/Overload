@@ -34,7 +34,7 @@ export function DataScreen() {
   const { t } = useTranslation();
   const f = useFormatters();
   const wide = useWide();
-  const { training, workouts, today, isDemo, sync, isFetching } = useTraining();
+  const { training, workouts, today, isDemo, sync, isSyncing } = useTraining();
   const queryClient = useQueryClient();
   const user = useAuthUser();
   const groups = useUiStore((s) => s.groups);
@@ -93,11 +93,11 @@ export function DataScreen() {
           </span>
           <button
             type="button"
-            disabled={isFetching}
-            onClick={() => void queryClient.invalidateQueries({ queryKey: ['training'] })}
+            disabled={isSyncing}
+            onClick={() => void queryClient.invalidateQueries({ queryKey: ['sync'] })}
             className="h-11 flex-none cursor-pointer rounded border border-chalk px-4 text-[14.5px] font-semibold disabled:cursor-default disabled:border-border disabled:text-muted"
           >
-            {isFetching ? t('data.syncing') : t('data.sync')}
+            {isSyncing ? t('data.syncing') : t('data.sync')}
           </button>
         </div>
       )}

@@ -9,11 +9,14 @@ export interface TrainingData {
    * not grow, so its figures are as of its last workout instead of today.
    */
   asOf: string | null;
-  /** Live mode only: when Hevy was last read successfully, and why the latest attempt failed, if it did. */
-  sync?: { at: string | null; error: string | null };
+  /** Live mode only: when a sync with Hevy last finished. */
+  syncedAt?: string | null;
 }
 
 /** Where raw workouts come from: the demo CSV, or Hevy through our /api proxy. */
 export interface TrainingDataService {
-  load(): Promise<TrainingData>;
+  /** What is stored now, without waiting for Hevy. `cached` may answer from this device's copy. */
+  load(cached?: boolean): Promise<TrainingData>;
+  /** Brings the store up to date with Hevy; resolves with the error, or null. Absent in demo mode. */
+  sync?(): Promise<string | null>;
 }

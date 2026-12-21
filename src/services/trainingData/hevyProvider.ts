@@ -6,26 +6,31 @@ import { loadMuscleMap } from '@/services/trainingData/templates';
 import type { TrainingDataService } from '@/services/trainingData/TrainingDataService';
 import type { RawWorkout } from '@/types/training';
 
-/** Where synced workouts live: Firestore once signed in, this browser otherwise. */
-export type WorkoutStore = SyncStore & { all(): Promise<RawWorkout[]> };
+/** Where synced workouts live: Firestore once signed in, this browser otherwise. `cached` may answer from the device's copy. */
+export type WorkoutStore = SyncStore & {
+  getState(cached?: boolean): ReturnType<SyncStore['getState']>;
+  all(cached?: boolean): Promise<RawWorkout[]>;
+};
 
 /**
- * Live mode: every load brings the stored workouts up to date with Hevy
- * first. If Hevy cannot be reached the app carries on with what it has and
- * says how old that is.
+ * Live mode: `load` shows what is stored straight away, `sync` brings it up
+ * to date with Hevy afterwards. If Hevy cannot be reached the app carries on
+ * with what it has and says how old that is.
  */
 export const hevyProvider = (store: WorkoutStore): TrainingDataService => ({
-  async load() {
-    let error: string | null = null;
-    try {
-      await syncHevy(hevyClient, store, new Date().toISOString());
-    } catch (e) {
-      error = e instanceof Error ? e.message : String(e);
-    }
-    const [synced, state] = await Promise.all([store.all(), store.getState()]);
+  async load(cached = false) {
+    const [synced, state] = await Promise.all([store.all(cached), store.getState(cached)]);
     // A CSV imported earlier fills in whatever Hevy does not have, never duplicates it.
     const workouts = [...synced, ...dedupeImport(synced, readImported()).fresh].sort((a, b) => Date.parse(a.start_time) - Date.parse(b.start_time));
     const muscles = await loadMuscleMap().catch(() => ({}));
-    return { workouts, muscles, asOf: null, sync: { at: state.lastSyncAt, error } };
+    return { workouts, muscles, asOf: null, syncedAt: state.lastSyncAt };
+  },
+  async sync() {
+    try {
+      await syncHevy(hevyClient, store, new Date().toISOString());
+      return null;
+    } catch (e) {
+      return e instanceof Error ? e.message : String(e);
+    }
   },
 });
