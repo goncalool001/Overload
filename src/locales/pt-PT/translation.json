@@ -36,7 +36,6 @@
     "records_one": "recorde",
     "records_other": "recordes",
     "workouts": "Treinos",
-    "previous": "ant. {{n}}",
     "records": "Recordes",
     "volume": "Volume",
     "stalled": "Estagnados",
@@ -45,7 +44,11 @@
     "workoutsCount_one": "{{count}} treino",
     "workoutsCount_other": "{{count}} treinos",
     "rest": "descanso",
-    "seeStalled": "Ver estagnados →"
+    "seeStalled": "Ver estagnados →",
+    "next": "Próximo treino",
+    "nextAsOn": "como em {{day}}",
+    "nextUp": "sobe o peso",
+    "until": "até {{day}}: {{n}}"
   },
   "insight": {
     "kindStalled": "{{kind}} parado desde {{month}}",
@@ -64,13 +67,12 @@
     "e1rm": "1RM est.",
     "weight": "Peso máx.",
     "volume": "Volume",
-    "reps": "Reps"
+    "reps": "Reps",
+    "lastRecord": "último recorde: {{day}}"
   },
   "muscles": {
     "last4": "Músculos · 4 semanas",
     "perMax": "séries / máx",
-    "scale": "1 = {{n}} séries/sem",
-    "credit": "Anatomia: react-body-highlighter · MIT",
     "aria": "Anatomia, frente e costas, com cada músculo iluminado pelas séries das últimas 4 semanas",
     "setsPerWeek": "{{name}}: {{n}} séries/semana",
     "group": {
@@ -103,7 +105,8 @@
     "weekOf": "{{name}} · semana de {{week}}: {{n}} séries",
     "legend": "{{n}} séries",
     "legsInsight": "Pernas: {{n}} séries por semana",
-    "lowInsight": "{{name}}: {{n}} séries por semana"
+    "lowInsight": "{{name}}: {{n}} séries por semana",
+    "unit": "séries/sem"
   },
   "exercises": {
     "title": "Exercícios",
@@ -133,7 +136,8 @@
     "pause": "Pausar animação",
     "play": "Retomar animação",
     "notFound": "Exercício não encontrado",
-    "imageCredit": "Imagem: Hevy"
+    "load": "Lastro",
+    "relative": "{{n}} × peso corporal"
   },
   "equipment": {
     "cable": "Cabo",
@@ -173,7 +177,7 @@
     "nextMonth": "Mês seguinte",
     "weekdays": "S T Q Q S S D",
     "count": "Treinos",
-    "streak": "Semanas {{n}}+",
+    "streak": "Semanas com {{n}}+ treinos",
     "records": "Recordes",
     "minutes": "{{n}} min",
     "sets_one": "{{count}} série",

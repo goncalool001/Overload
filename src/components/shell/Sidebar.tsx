@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { NavLink } from 'react-router';
+import { Link, NavLink } from 'react-router';
 import { IconData, Logo } from '@/components/shell/icons';
 import { LanguageToggle } from '@/components/shell/LanguageToggle';
 import { NAV } from '@/constants/nav';
@@ -21,10 +21,10 @@ export function Sidebar() {
   const status = isDemo ? t('status.demo', { date: f.day(today) }) : sync?.at ? t('status.hevy', { time: f.time(sync.at) }) : t('status.hevyNever');
   return (
     <aside className="sticky top-0 flex h-screen max-w-60 flex-[1_1_220px] flex-col gap-7 border-r border-border bg-bg px-4 py-7">
-      <div className="flex items-center gap-2.5 px-2">
+      <Link to={ROUTES.today} className="flex items-center gap-2.5 px-2">
         <Logo size={32} />
         <span className="font-display text-[26px] font-bold">OVERLOAD</span>
-      </div>
+      </Link>
       <nav className="flex flex-col gap-1">
         {NAV.map(({ to, label, Icon }) => (
           <NavLink key={to} to={to} end={to === ROUTES.today} className={link}>

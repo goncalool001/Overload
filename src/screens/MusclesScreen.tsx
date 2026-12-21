@@ -136,7 +136,7 @@ export function MusclesScreen() {
             <span className="text-[12.5px] whitespace-nowrap">{t(`muscles.group.${g}`)}</span>
             {m.weeks.map((w) => {
               const value = w.sets[g];
-              const week = `${Number(w.weekStart.slice(8))}/${Number(w.weekStart.slice(5, 7))}`;
+              const week = f.day(w.weekStart);
               return (
                 <div
                   key={w.weekStart}
@@ -153,7 +153,7 @@ export function MusclesScreen() {
         <span />
         {m.weeks.map((w, i) => (
           <span key={w.weekStart} className="text-center font-mono text-[9.5px] text-muted">
-            {i % 4 === 0 ? `${Number(w.weekStart.slice(8))}/${Number(w.weekStart.slice(5, 7))}` : ''}
+            {i % 4 === 0 ? f.day(w.weekStart) : ''}
           </span>
         ))}
       </div>

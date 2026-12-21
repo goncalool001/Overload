@@ -26,16 +26,17 @@ describe('loadStep', () => {
 describe('nextLoad', () => {
   const last = (specs: string) => timeline('Lat Pulldown (Cable)', specs).at(-1)!;
 
-  it('keeps the weight until every set reaches the top of the range', () => {
-    expect(nextLoad(last('36x10w 73x12 73x10'), 4)).toEqual({ weight_kg: 73, reps: 12, sets: 2, up: false });
+  it('keeps the weight and adds one rep a set, up to the top of the range', () => {
+    expect(nextLoad(last('36x10w 73x12 73x10'), 4)).toEqual({ weight_kg: 73, reps: [12, 11], up: false });
+    expect(nextLoad(last('22.5x6 22.5x7'), 2.5)).toEqual({ weight_kg: 22.5, reps: [7, 8], up: false });
   });
 
   it('goes up one step, back at the bottom of the range, once every set is there', () => {
-    expect(nextLoad(last('73x12 73x13'), 4)).toEqual({ weight_kg: 77, reps: 8, sets: 2, up: true });
+    expect(nextLoad(last('73x12 73x13'), 4)).toEqual({ weight_kg: 77, reps: [8, 8], up: true });
   });
 
   it('judges only the sets at the working weight', () => {
-    expect(nextLoad(last('30x14 32.5x6 32.5x5'), 2.5)).toEqual({ weight_kg: 32.5, reps: 12, sets: 2, up: false });
+    expect(nextLoad(last('30x14 32.5x6 32.5x5'), 2.5)).toEqual({ weight_kg: 32.5, reps: [7, 6], up: false });
   });
 
   it('has nothing to say about bodyweight sessions', () => {

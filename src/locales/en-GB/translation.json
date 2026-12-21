@@ -36,7 +36,6 @@
     "records_one": "record",
     "records_other": "records",
     "workouts": "Workouts",
-    "previous": "prev. {{n}}",
     "records": "Records",
     "volume": "Volume",
     "stalled": "Stalled",
@@ -45,7 +44,11 @@
     "workoutsCount_one": "{{count}} workout",
     "workoutsCount_other": "{{count}} workouts",
     "rest": "rest",
-    "seeStalled": "See stalled →"
+    "seeStalled": "See stalled →",
+    "next": "Next workout",
+    "nextAsOn": "as on {{day}}",
+    "nextUp": "weight goes up",
+    "until": "to {{day}}: {{n}}"
   },
   "insight": {
     "kindStalled": "{{kind}} stalled since {{month}}",
@@ -64,13 +67,12 @@
     "e1rm": "Est. 1RM",
     "weight": "Top weight",
     "volume": "Volume",
-    "reps": "Reps"
+    "reps": "Reps",
+    "lastRecord": "latest record: {{day}}"
   },
   "muscles": {
     "last4": "Muscles · 4 weeks",
     "perMax": "sets / max",
-    "scale": "1 = {{n}} sets/wk",
-    "credit": "Anatomy: react-body-highlighter · MIT",
     "aria": "Anatomy, front and back, each muscle lit by its sets over the last 4 weeks",
     "setsPerWeek": "{{name}}: {{n}} sets/week",
     "group": {
@@ -103,7 +105,8 @@
     "weekOf": "{{name}} · week of {{week}}: {{n}} sets",
     "legend": "{{n}} sets",
     "legsInsight": "Legs: {{n}} sets a week",
-    "lowInsight": "{{name}}: {{n}} sets a week"
+    "lowInsight": "{{name}}: {{n}} sets a week",
+    "unit": "sets/wk"
   },
   "exercises": {
     "title": "Exercises",
@@ -133,7 +136,8 @@
     "pause": "Pause animation",
     "play": "Resume animation",
     "notFound": "Exercise not found",
-    "imageCredit": "Image: Hevy"
+    "load": "Added load",
+    "relative": "{{n}} × body weight"
   },
   "equipment": {
     "cable": "Cable",
@@ -173,7 +177,7 @@
     "nextMonth": "Next month",
     "weekdays": "M T W T F S S",
     "count": "Workouts",
-    "streak": "Weeks {{n}}+",
+    "streak": "Weeks with {{n}}+ workouts",
     "records": "Records",
     "minutes": "{{n}} min",
     "sets_one": "{{count}} set",

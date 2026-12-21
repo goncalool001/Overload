@@ -8,6 +8,7 @@ import { Card, SectionTitle } from '@/components/ui/Card';
 import { KIND_COLOR } from '@/constants/kinds';
 import { ROUTES } from '@/constants/routes';
 import { useFormatters } from '@/hooks/useFormatters';
+import { useTraining } from '@/hooks/useTraining';
 import { useRunHeadline } from '@/screens/TodayScreen';
 import type { ExerciseSession } from '@/services/calc/records';
 import type { DerivedExercise } from '@/services/derive/deriveTraining';
@@ -45,6 +46,7 @@ function Header({ exercise, wide }: { exercise: DerivedExercise; wide: boolean }
 
 function Progress({ exercise }: { exercise: DerivedExercise }) {
   const { t } = useTranslation();
+  const bodyWeight = useTraining().training?.bodyWeight ?? null;
   const f = useFormatters();
   const headline = useRunHeadline();
   // Top weight first: it is the number the owner follows most.
@@ -59,10 +61,13 @@ function Progress({ exercise }: { exercise: DerivedExercise }) {
       {exercise.run && (
         <section className="flex flex-col gap-1.5">
           <h2 className="font-display text-[32px] leading-none font-bold">
-            1RM <span className="text-volt">{headline(exercise.run).change}</span> {headline(exercise.run).since}
+            {exercise.addedLoadOnly ? t('exercises.load') : '1RM'}{' '}
+            <span className="text-volt">{exercise.addedLoadOnly ? `${f.signed(exercise.run.best - exercise.run.from)} kg` : headline(exercise.run).change}</span>{' '}
+            {headline(exercise.run).since}
           </h2>
           <p className="font-mono text-[13px] text-muted">
             {f.number(exercise.run.from)} → {f.kg(exercise.run.best)} · {t('exercises.records', { count: exercise.run.records })}
+            {bodyWeight && !exercise.addedLoadOnly ? ` · ${t('exercises.relative', { n: f.number(exercise.run.best / bodyWeight, 2) })}` : ''}
           </p>
         </section>
       )}
@@ -100,8 +105,7 @@ function NextLoad({ exercise }: { exercise: DerivedExercise }) {
     <section className="flex flex-col gap-2 rounded border border-volt p-4">
       <p className="font-mono text-[11.5px] tracking-[0.08em] text-volt uppercase">{t('exercises.next')}</p>
       <p className="font-display text-[34px] leading-none font-bold">
-        {weight} × {next.reps}
-        {Array.from({ length: next.sets - 1 }, () => ` · × ${next.reps}`).join('')}
+        {weight} × {next.reps.join(' · ')}
       </p>
     </section>
   );

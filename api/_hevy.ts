@@ -12,6 +12,7 @@ const RESOURCES: Record<string, { path: string; pageSize: number; cache: string 
   workouts: { path: 'workouts', pageSize: 10, cache: 'no-store' },
   events: { path: 'workouts/events', pageSize: 10, cache: 'no-store' },
   templates: { path: 'exercise_templates', pageSize: 100, cache: 'private, max-age=86400' },
+  measurements: { path: 'body_measurements', pageSize: 10, cache: 'no-store' },
 };
 
 export interface ProxyResult {

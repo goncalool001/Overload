@@ -29,7 +29,7 @@ describe('deriveTraining', () => {
     expect(lat.run!.from).toBeCloseTo(93.33);
     expect(lat.run!.best).toBeCloseTo(102.2);
     expect(lat.standing.status).toBe('active');
-    expect(lat.next).toEqual({ weight_kg: 75.5, reps: 8, sets: 2, up: true });
+    expect(lat.next).toEqual({ weight_kg: 75.5, reps: [8, 8], up: true });
   });
 
   it('cuts each run to the scope', () => {
@@ -71,8 +71,10 @@ describe('deriveTraining', () => {
   });
 
   it('summarises this week and this month for the Today screen', () => {
-    expect(d.today.week).toEqual({ workouts: 1, previousWorkouts: 1, volume: 73 * 24, previousVolume: 73 * 18 + 600 });
-    expect(d.today.month).toEqual({ key: '2026-12', records: 2, previousRecords: 0 });
+    expect(d.today.month).toEqual({
+      key: '2026-12', workouts: 3, previousWorkouts: 0, volume: 73 * 24 + 73 * 18 + 600 + 70 * 19 + 640, previousVolume: 0,
+      records: 2, previousRecords: 0, previousUntil: '2026-11-16',
+    });
     expect(d.today).toMatchObject({ stalled: 0, inPlay: 3 });
     expect(d.today.strip).toHaveLength(30);
     expect(d.today.strip.at(-2)).toEqual({ date: '2026-12-15', kind: 'pull' });
@@ -101,5 +103,29 @@ describe('deriveTraining', () => {
     ]);
     expect(g.exercises.find((e) => e.name === LAT)!.run!.since).toBe('2026-12-08');
     expect(g.exercises.find((e) => e.name === 'Squat (Barbell)')!.run!.since).toBe('2026-12-01');
+  });
+
+  it('puts the body into pull ups once there are weigh-ins, and knows the latest weight', () => {
+    const w = [workout('2026-12-07', { 'Pull Up (Weighted)': '20x5' })];
+    const plain = deriveTraining({ workouts: w, today: '2026-12-16', muscles });
+    const withBody = deriveTraining({ workouts: w, today: '2026-12-16', muscles, weighIns: [{ date: '2026-12-01', weight_kg: 80 }] });
+    expect(plain.exercises[0]!.run!.best).toBeCloseTo(23.3, 1);
+    expect(withBody.exercises[0]!.run!.best).toBeCloseTo(116.7, 1);
+    expect([plain.bodyWeight, withBody.bodyWeight]).toEqual([null, 80]);
+  });
+
+  it('suggests the next routine from the rotation, with the exercises of its last session', () => {
+    const rotation = [
+      workout('2026-12-01', { Press: '50x10' }, 'Push'),
+      workout('2026-12-02', { [LAT]: '70x10' }, 'Pull'),
+      workout('2026-12-03', { 'Squat (Barbell)': '80x8' }, 'Lower'),
+      workout('2026-12-08', { Press: '52x10', Fly: '20x12' }, 'Push'),
+      workout('2026-12-09', { [LAT]: '72x10' }, 'Pull'),
+    ];
+    expect(deriveTraining({ workouts: rotation, today: '2026-12-10', muscles }).today.next).toEqual({
+      kind: 'lower',
+      date: '2026-12-03',
+      exercises: ['Squat (Barbell)'],
+    });
   });
 });

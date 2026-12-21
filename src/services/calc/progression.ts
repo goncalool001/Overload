@@ -25,16 +25,16 @@ export function loadStep(title: string, timeline: ExerciseSession[]): number {
 
 export interface NextLoad {
   weight_kg: number;
-  /** Target reps for every set. */
-  reps: number;
-  sets: number;
+  /** Target reps for each working set, in order. */
+  reps: number[];
   /** True when the load goes up a step. */
   up: boolean;
 }
 
 /**
- * Double progression from the last session: keep the weight until every set
- * reaches the top of the rep range, then add one step and restart at the bottom.
+ * Double progression from the last session: keep the weight and add one rep a
+ * set until every set reaches the top of the rep range, then add one step and
+ * restart at the bottom.
  */
 export function nextLoad(last: ExerciseSession, step: number, range = REP_RANGE): NextLoad | null {
   const loaded = loadedSets(last.sets);
@@ -42,5 +42,6 @@ export function nextLoad(last: ExerciseSession, step: number, range = REP_RANGE)
   const weight = Math.max(...loaded.map((s) => s.weight_kg));
   const working = loaded.filter((s) => s.weight_kg === weight);
   const up = working.every((s) => s.reps >= range.max);
-  return { weight_kg: up ? weight + step : weight, reps: up ? range.min : range.max, sets: working.length, up };
+  // One more rep a set, never past the top: a 6-rep set at RPE 10 is not asked for 12.
+  return { weight_kg: up ? weight + step : weight, reps: working.map((s) => (up ? range.min : Math.min(range.max, s.reps + 1))), up };
 }

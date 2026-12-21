@@ -45,7 +45,7 @@ export function ExerciseList({ exercises, selected, images }: Props) {
   const filter = (FILTERS as readonly string[]).includes(params.get('f') ?? '') ? (params.get('f') as Filter) : 'all';
 
   const rows = useMemo(() => {
-    const progress = (e: DerivedExercise) => (e.run ? e.run.best / e.run.from : 0);
+    const progress = (e: DerivedExercise) => (e.run && !e.addedLoadOnly ? e.run.best / e.run.from : 0);
     const rank = { active: 0, stalled: 1, idle: 2 };
     return exercises
       .filter((e) => matches(e, filter) && e.name.toLowerCase().includes(query.trim().toLowerCase()))
@@ -142,7 +142,7 @@ export function ExerciseList({ exercises, selected, images }: Props) {
                     <polyline points={sparkline(e)} fill="none" stroke={stale ? '#6F6A61' : '#C8F031'} strokeWidth="1.6" />
                   </svg>
                   <span className={cn('text-right font-mono text-[14px]', stale ? 'text-muted' : 'text-volt')}>
-                    {f.percent(e.run.best / e.run.from - 1)}
+                    {e.addedLoadOnly ? `${f.signed(e.run.best - e.run.from)} kg` : f.percent(e.run.best / e.run.from - 1)}
                   </span>
                 </>
               ) : (

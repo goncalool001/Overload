@@ -3,6 +3,13 @@ import { BACK, FRONT } from '@/data/bodyModel';
 import { useFormatters } from '@/hooks/useFormatters';
 import type { MuscleGroup, MuscleSets } from '@/services/calc/muscles';
 
+/** 0, 10, 20… below the maximum, then the maximum itself (dropping a round tick too close to it). */
+const ticks = (max: number): number[] => {
+  if (max <= 0) return [0];
+  const round = Array.from({ length: Math.floor(max / 10) + 1 }, (_, i) => i * 10).filter((v) => max - v >= 3);
+  return [...round, max];
+};
+
 const BODY = [0x2e, 0x2c, 0x28];
 const VOLT = [0xc8, 0xf0, 0x31];
 /** Volt at opacity `v` over the body colour, flattened so hairlines between pieces stay crisp. */
@@ -46,12 +53,24 @@ export function Anatomy({ normalized, max, labels = false }: Props) {
           </>
         )}
       </div>
-      <div className="flex items-center gap-2 font-mono text-[11.5px] text-muted">
-        <span>0</span>
-        <div className="h-2 flex-1 rounded-xs bg-linear-to-r from-[#24231F] to-volt" />
-        <span>{t('muscles.scale', { n: f.number(max, Number.isInteger(max) ? 0 : 1) })}</span>
+      <div className="flex items-start gap-2 font-mono text-[11.5px] text-muted">
+        <div className="flex-1">
+          <div className="h-2 rounded-xs bg-linear-to-r from-[#24231F] to-volt" />
+          {/* The scale in sets a week: 0, 10, 20… up to the busiest muscle, which is full Volt. */}
+          <div className="relative h-4">
+            {ticks(max).map((v, i, all) => (
+              <span
+                key={v}
+                className={i === 0 ? 'absolute left-0' : i === all.length - 1 ? 'absolute right-0' : 'absolute -translate-x-1/2'}
+                style={i === 0 || i === all.length - 1 ? undefined : { left: `${(v / max) * 100}%` }}
+              >
+                {f.number(v, Number.isInteger(v) ? 0 : 1)}
+              </span>
+            ))}
+          </div>
+        </div>
+        <span className="leading-none">{t('muscles.unit')}</span>
       </div>
-      <p className="font-mono text-[10.5px] text-quiet">{t('muscles.credit')}</p>
     </>
   );
 }

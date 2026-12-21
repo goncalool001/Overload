@@ -79,3 +79,33 @@ describe('recordsByMonth', () => {
     expect(recordsByMonth(timelines.values())).toEqual({ '2026-11': 1, '2026-12': 2 });
   });
 });
+
+describe('deltas', () => {
+  it('skip a comparison across a break of 8 weeks or more', () => {
+    const t = exerciseTimelines([
+      workout('2026-10-13', { Curl: '50x12' }),
+      workout('2026-12-16', { Curl: '14x11' }),
+      workout('2026-12-20', { Curl: '15x11' }),
+    ]).get('Curl')!;
+    expect(t.map((s) => s.delta?.toFixed(1))).toEqual([undefined, undefined, '1.4']);
+  });
+});
+
+describe('body weight', () => {
+  it('is added to a weighted lift and taken from an assisted one', () => {
+    const t = exerciseTimelines(
+      [workout('2026-12-07', { 'Pull Up (Weighted)': '20x5', 'Chest Dip (Assisted)': '30x8' })],
+      {},
+      () => 80,
+    );
+    expect(t.get('Pull Up (Weighted)')![0]!.top).toMatchObject({ weight_kg: 100, reps: 5 });
+    expect(t.get('Chest Dip (Assisted)')![0]!.top).toMatchObject({ weight_kg: 50, reps: 8 });
+    // The logged sets stay as Hevy has them.
+    expect(t.get('Pull Up (Weighted)')![0]!.sets[0]!.weight_kg).toBe(20);
+  });
+
+  it('leaves other weighted moves as logged', () => {
+    const t = exerciseTimelines([workout('2026-12-07', { 'Russian Twist (Weighted)': '10x20' })], {}, () => 80);
+    expect(t.get('Russian Twist (Weighted)')![0]!.top).toMatchObject({ weight_kg: 10 });
+  });
+});

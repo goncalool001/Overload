@@ -127,7 +127,9 @@ function WorkoutCard({ workout }: { workout: DerivedWorkout }) {
           const flat = r.delta !== null && Math.abs(r.delta) < 0.05;
           return (
             <Link key={r.exercise} to={exercisePath(r.exercise)} className="grid grid-cols-[minmax(0,1fr)_74px_52px] items-baseline gap-2 border-t border-border py-[7px]">
-              <span className="truncate text-[14px]">{r.exercise}</span>
+              <span className="truncate text-[14px]" data-tip={r.exercise}>
+                {r.exercise}
+              </span>
               <span className="text-right font-mono text-[13px]">{best}</span>
               <span className={cn('text-right font-mono text-[12px]', r.delta === null || flat ? 'text-muted' : r.delta > 0 ? 'text-volt' : 'text-down')}>
                 {r.delta === null ? (r.isNew ? t('workouts.new') : '') : f.signed(r.delta)}

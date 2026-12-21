@@ -42,7 +42,7 @@ describe.skipIf(!present)('demo validation (fixtures/workouts.csv)', () => {
       { reps: 10, weight_kg: 73, date: '2026-11-11' },
       { reps: 12, weight_kg: 73, date: '2026-12-15' },
     ]);
-    expect(lat.next).toEqual({ weight_kg: 73, reps: 12, sets: 2, up: false });
+    expect(lat.next).toEqual({ weight_kg: 73, reps: [12, 11], up: false });
   });
 
   it('last 4 weeks: 88% upper body, shoulders 20.0 and quadriceps 3.0 sets a week', () => {
@@ -97,15 +97,19 @@ describe.skipIf(!present)('demo validation (fixtures/workouts.csv)', () => {
     ]);
   });
 
+  it('suggests Push after the Complementar of 16 December', () => {
+    expect(d.today.next).toMatchObject({ kind: 'push', date: '2026-12-14' });
+  });
+
   it('has 12 stalled exercises out of 37 in play', () => {
     expect(d.exercises.filter((e) => e.standing.status === 'stalled')).toHaveLength(12);
     expect(d.today).toMatchObject({ stalled: 12, inPlay: 37 });
   });
 
-  it('Today: 3 workouts this week after 5, and the latest records are from 16 December', () => {
-    expect(d.today.week).toMatchObject({ workouts: 3, previousWorkouts: 5 });
+  it('Today: 13 workouts in December so far, and the latest records are from 16 December', () => {
+    // December 1–16 against November 1–16.
+    expect(d.today.month).toMatchObject({ workouts: 13, records: 23, previousUntil: '2026-11-16' });
     expect(d.today.weekStreak).toBe(11);
-    expect(d.today.month).toEqual({ key: '2026-12', records: 23, previousRecords: 22 });
     expect(d.records.slice(0, 5).map((r) => `${r.date} ${r.exercise}`)).toEqual([
       '2026-12-16 Rotator Cuff',
       '2026-12-16 Preacher Curl (Barbell)',
