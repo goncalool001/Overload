@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/utils/cn';
 
 /**
  * The exercise GIFs belong to Gym visual and need a paid licence. Until
@@ -14,11 +15,11 @@ function useImage(src: string | undefined) {
   return { src: src && src !== failed ? src : null, onError: () => setFailed(src ?? null) };
 }
 
-/** 48 px tile for lists. */
-export function ExerciseThumb({ src }: { src?: string }) {
+/** 48 px tile for lists; `className` can size it up. */
+export function ExerciseThumb({ src, className }: { src?: string; className?: string }) {
   const image = useImage(src);
   return (
-    <div className="flex size-12 items-center justify-center overflow-hidden rounded bg-chalk">
+    <div className={cn('flex size-12 flex-none items-center justify-center overflow-hidden rounded bg-chalk', className)}>
       {image.src ? (
         // The name sits beside it, so the picture adds nothing for a screen reader.
         <img src={image.src} onError={image.onError} alt="" loading="lazy" decoding="async" className="size-full object-contain mix-blend-multiply" />

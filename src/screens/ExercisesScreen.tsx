@@ -47,7 +47,7 @@ export function ExercisesScreen() {
         </Card>
       </div>
       {/* Taller than the window only for long histories: then it scrolls by itself, never with the list. */}
-      <div className="flex min-h-0 min-w-0 flex-col gap-5 overflow-y-auto">
+      <div className="flex min-h-0 min-w-0 flex-col gap-5 overflow-y-auto *:shrink-0">
         <ExerciseDetail key={shown.name} exercise={shown} wide image={images[shown.name]} />
       </div>
     </div>

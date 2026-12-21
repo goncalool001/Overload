@@ -25,7 +25,7 @@ export function ProgressChart({ series, digits = 1, unit = 'kg' }: Props) {
       <svg
         viewBox="0 0 330 172"
         width="100%"
-        className="max-w-150 self-center"
+        className="max-h-[360px] w-full self-center"
         role="img"
         aria-label={t('chart.aria', { from: f.number(series[0]!.value, digits), to: f.number(g.best, digits) })}
       >
