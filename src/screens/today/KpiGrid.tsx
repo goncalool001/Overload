@@ -14,25 +14,26 @@ function Kpi({ label, value, note, valueClass, noteClass }: { label: string; val
   );
 }
 
-/** This week and this month in four numbers. */
+/** This month so far in four numbers, each against last month up to the same day. */
 export function KpiGrid({ today, wide }: { today: DerivedToday; wide: boolean }) {
   const { t } = useTranslation();
   const f = useFormatters();
-  const { week, month } = today;
-  // No change to show until this week has a workout: an empty Monday is not a 100% drop.
-  const volumeChange = week.workouts && week.previousVolume ? week.volume / week.previousVolume - 1 : null;
+  const { month } = today;
+  // No change to show until this month has a workout: an empty first day is not a 100% drop.
+  const volumeChange = month.workouts && month.previousVolume ? month.volume / month.previousVolume - 1 : null;
+  const until = (n: number) => t('today.until', { day: f.day(month.previousUntil), n });
   return (
     <section className={cn('grid gap-2.5', wide ? 'grid-cols-4' : 'grid-cols-2')}>
-      <Kpi label={t('today.workouts')} value={String(week.workouts)} note={t('today.previous', { n: week.previousWorkouts })} />
+      <Kpi label={t('today.workouts')} value={String(month.workouts)} note={until(month.previousWorkouts)} />
       <Kpi
         label={t('today.records')}
         value={String(month.records)}
         valueClass="text-volt"
-        note={t('today.monthCount', { month: previousMonthLabel(month.key, f.monthShort), n: month.previousRecords })}
+        note={until(month.previousRecords)}
       />
       <Kpi
         label={t('today.volume')}
-        value={f.tonnes(week.volume)}
+        value={f.tonnes(month.volume)}
         note={volumeChange === null ? '–' : f.percent(volumeChange)}
         noteClass={volumeChange === null ? undefined : volumeChange < 0 ? 'text-down' : 'text-volt'}
       />
@@ -41,9 +42,3 @@ export function KpiGrid({ today, wide }: { today: DerivedToday; wide: boolean })
   );
 }
 
-/** 'YYYY-MM' → short name of the month before it. */
-function previousMonthLabel(month: string, monthShort: (day: string) => string): string {
-  const [year, m] = month.split('-').map(Number) as [number, number];
-  const previous = m === 1 ? `${year - 1}-12` : `${year}-${String(m - 1).padStart(2, '0')}`;
-  return monthShort(`${previous}-01`);
-}

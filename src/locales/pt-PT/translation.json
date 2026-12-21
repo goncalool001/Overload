@@ -36,7 +36,6 @@
     "records_one": "recorde",
     "records_other": "recordes",
     "workouts": "Treinos",
-    "previous": "ant. {{n}}",
     "records": "Recordes",
     "volume": "Volume",
     "stalled": "Estagnados",
@@ -46,10 +45,10 @@
     "workoutsCount_other": "{{count}} treinos",
     "rest": "descanso",
     "seeStalled": "Ver estagnados →",
-    "monthCount": "{{month}}: {{n}}",
     "next": "Próximo treino",
     "nextAsOn": "como em {{day}}",
-    "nextUp": "sobe o peso"
+    "nextUp": "sobe o peso",
+    "until": "até {{day}}: {{n}}"
   },
   "insight": {
     "kindStalled": "{{kind}} parado desde {{month}}",

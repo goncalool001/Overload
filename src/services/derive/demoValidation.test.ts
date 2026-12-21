@@ -106,11 +106,10 @@ describe.skipIf(!present)('demo validation (fixtures/workouts.csv)', () => {
     expect(d.today).toMatchObject({ stalled: 12, inPlay: 37 });
   });
 
-  it('Today: 3 workouts this week, as many as by Wednesday last week, and the latest records are from 16 December', () => {
-    // Last week up to the same weekday (Mon–Wed), not the whole week.
-    expect(d.today.week).toMatchObject({ workouts: 3, previousWorkouts: 3 });
+  it('Today: 13 workouts in December so far, and the latest records are from 16 December', () => {
+    // December 1–16 against November 1–16.
+    expect(d.today.month).toMatchObject({ workouts: 13, records: 23, previousUntil: '2026-11-16' });
     expect(d.today.weekStreak).toBe(11);
-    expect(d.today.month).toEqual({ key: '2026-12', records: 23, previousRecords: 22 });
     expect(d.records.slice(0, 5).map((r) => `${r.date} ${r.exercise}`)).toEqual([
       '2026-12-16 Rotator Cuff',
       '2026-12-16 Preacher Curl (Barbell)',

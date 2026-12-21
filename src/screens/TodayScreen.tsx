@@ -56,10 +56,10 @@ export function TodayScreen() {
     return (
       <>
         <header className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
+          <Link to={ROUTES.today} className="flex items-center gap-2.5">
             <Logo />
             <span className="font-display text-[24px] font-bold tracking-[0.5px]">OVERLOAD</span>
-          </div>
+          </Link>
           <div className="flex gap-2">
             <Link to={ROUTES.data} aria-label={t('nav.data')} className="flex size-9 items-center justify-center rounded border border-border text-muted">
               <IconData size={18} />

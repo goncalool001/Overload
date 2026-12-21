@@ -36,7 +36,6 @@
     "records_one": "record",
     "records_other": "records",
     "workouts": "Workouts",
-    "previous": "prev. {{n}}",
     "records": "Records",
     "volume": "Volume",
     "stalled": "Stalled",
@@ -46,10 +45,10 @@
     "workoutsCount_other": "{{count}} workouts",
     "rest": "rest",
     "seeStalled": "See stalled →",
-    "monthCount": "{{month}}: {{n}}",
     "next": "Next workout",
     "nextAsOn": "as on {{day}}",
-    "nextUp": "weight goes up"
+    "nextUp": "weight goes up",
+    "until": "to {{day}}: {{n}}"
   },
   "insight": {
     "kindStalled": "{{kind}} stalled since {{month}}",

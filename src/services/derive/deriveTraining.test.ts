@@ -71,8 +71,10 @@ describe('deriveTraining', () => {
   });
 
   it('summarises this week and this month for the Today screen', () => {
-    expect(d.today.week).toEqual({ workouts: 1, previousWorkouts: 1, volume: 73 * 24, previousVolume: 73 * 18 + 600 });
-    expect(d.today.month).toEqual({ key: '2026-12', records: 2, previousRecords: 0 });
+    expect(d.today.month).toEqual({
+      key: '2026-12', workouts: 3, previousWorkouts: 0, volume: 73 * 24 + 73 * 18 + 600 + 70 * 19 + 640, previousVolume: 0,
+      records: 2, previousRecords: 0, previousUntil: '2026-11-16',
+    });
     expect(d.today).toMatchObject({ stalled: 0, inPlay: 3 });
     expect(d.today.strip).toHaveLength(30);
     expect(d.today.strip.at(-2)).toEqual({ date: '2026-12-15', kind: 'pull' });

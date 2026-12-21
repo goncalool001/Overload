@@ -12,7 +12,7 @@ import { bestByReps, exerciseTimelines, recordsByMonth, type ExerciseSession, ty
 import { workoutKinds, type WorkoutKind } from '@/services/calc/workoutKind';
 import type { Goal } from '@/types/goal';
 import type { RawSet, RawWorkout } from '@/types/training';
-import { addDays, dayOf, daysBetween, weekStart } from '@/utils/date';
+import { addDays, dayOf } from '@/utils/date';
 
 export interface DeriveTrainingInput {
   workouts: RawWorkout[];
@@ -73,10 +73,20 @@ export interface RecordEvent {
 }
 
 export interface DerivedToday {
-  /** Monday-to-Sunday week of `today` against the one before, up to the same weekday. */
-  week: { workouts: number; previousWorkouts: number; volume: number; previousVolume: number };
-  /** Calendar month of `today` against the one before. */
-  month: { key: string; records: number; previousRecords: number };
+  /**
+   * The calendar month of `today` so far, against the month before up to the
+   * same day (`previousUntil`), so an early month is never weighed against a whole one.
+   */
+  month: {
+    key: string;
+    workouts: number;
+    previousWorkouts: number;
+    volume: number;
+    previousVolume: number;
+    records: number;
+    previousRecords: number;
+    previousUntil: string;
+  };
   /** Stalled exercises out of those in play (trained in the last 8 weeks, with a 1RM). */
   stalled: number;
   inPlay: number;
@@ -225,13 +235,12 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, goals = 
     .sort((a, b) => b.date.localeCompare(a.date) || b.gain - a.gain);
   const byMonth = recordsByMonth(timelines.values());
 
-  const monday = weekStart(today);
-  // Last week only up to the same weekday: a Monday is never weighed against a whole week.
-  const sameDay = daysBetween(monday, today);
-  const inWeek = (start: string, days = 6) => derivedWorkouts.filter((w) => w.date >= start && w.date <= addDays(start, days));
   const volumeOf = (list: DerivedWorkout[]) => list.reduce((sum, w) => sum + w.volume, 0);
   const month = today.slice(0, 7);
-  const previousMonth = addDays(`${month}-01`, -1).slice(0, 7);
+  const monthEnd = addDays(`${month}-01`, -1);
+  const previousStart = `${monthEnd.slice(0, 7)}-01`;
+  const previousUntil = [addDays(previousStart, Number(today.slice(8)) - 1), monthEnd].sort()[0]!;
+  const between = (from: string, to: string) => derivedWorkouts.filter((w) => w.date >= from && w.date <= to);
   const kindOn = new Map(derivedWorkouts.map((w) => [w.date, w.kind]));
   const withMax = exercises.filter((e) => e.run && e.standing.status !== 'idle');
 
@@ -242,13 +251,16 @@ export function deriveTraining({ workouts, today, muscles, groups = {}, goals = 
       exercises: timelines.size,
     },
     today: {
-      week: {
-        workouts: inWeek(monday).length,
-        previousWorkouts: inWeek(addDays(monday, -7), sameDay).length,
-        volume: volumeOf(inWeek(monday)),
-        previousVolume: volumeOf(inWeek(addDays(monday, -7), sameDay)),
+      month: {
+        key: month,
+        workouts: between(`${month}-01`, today).length,
+        previousWorkouts: between(previousStart, previousUntil).length,
+        volume: volumeOf(between(`${month}-01`, today)),
+        previousVolume: volumeOf(between(previousStart, previousUntil)),
+        records: byMonth[month] ?? 0,
+        previousRecords: records.filter((r) => r.date >= previousStart && r.date <= previousUntil).length,
+        previousUntil,
       },
-      month: { key: month, records: byMonth[month] ?? 0, previousRecords: byMonth[previousMonth] ?? 0 },
       stalled: withMax.filter((e) => e.standing.status === 'stalled').length,
       inPlay: withMax.length,
       next: nextWorkout(derivedWorkouts, today),
